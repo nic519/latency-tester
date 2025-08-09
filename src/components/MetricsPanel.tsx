@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import { TestService, TestResult, PerformanceDetails } from '../types/index.js';
+import { calculateTimingSum, getTotalTime, validateTimingLogic } from '../utils/performance.js';
 
 interface MetricsPanelProps {
   testResults: Map<string, TestResult>;
@@ -36,8 +37,7 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
 
   return (
     <div class="metrics-panel">
-      <div class="metrics-header">
-        <h2>详细网络性能指标</h2>
+      <div class="metrics-header"> 
         <p class="metrics-description">
           以下显示了每个服务的详细网络连接指标，包括DNS解析、TCP连接、TLS握手等各个阶段的耗时。
           <br/>
@@ -228,20 +228,17 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
                       {/* 时间逻辑验证（调试信息） */}
                       {(() => {
                         const perf = result.performance;
-                        const stepsTotal = (perf.redirectTime || 0) + (perf.dnsLookup || 0) + 
-                                         (perf.tcpConnect || 0) + (perf.tlsHandshake || 0) + 
-                                         (perf.waitingTime || 0) + (perf.contentDownload || 0);
-                        const actualTotal = perf.totalTime || result.responseTime;
-                        const isLogical = stepsTotal <= actualTotal * 1.1; // 允许10%的误差
+                        const actualTotal = getTotalTime(result);
+                        const validation = validateTimingLogic(perf, actualTotal);
                         
-                        if (!isLogical && (perf.dnsLookup || perf.tcpConnect || perf.tlsHandshake)) {
+                        if (!validation.isValid && (perf.dnsLookup || perf.tcpConnect || perf.tlsHandshake)) {
                           return (
                             <div class="time-validation" style="margin-top: 8px; padding: 8px; background: #fff3cd; border-radius: 4px; font-size: 12px;">
                               <div style="color: #856404; font-weight: bold;">⚠️ 时间逻辑验证</div>
                               <div>总时间: {actualTotal}ms</div>
-                              <div>各步骤总和: {stepsTotal}ms</div>
+                              <div>各步骤总和: {validation.stepsTotal}ms</div>
                               <div style="color: #856404;">
-                                {stepsTotal > actualTotal ? '各步骤时间之和超过总时间，可能存在计算误差' : '时间逻辑正常'}
+                                {validation.stepsTotal > actualTotal ? '各步骤时间之和超过总时间，可能存在计算误差' : '时间逻辑正常'}
                               </div>
                             </div>
                           );

@@ -3,6 +3,15 @@ import { useState, useEffect } from 'preact/hooks';
 import { TestService, ServiceConfig, TestResult, IPInfo, PerformanceDetails } from '../types/index.js';
 import { StatusIndicator } from './StatusIndicator.js';
 import { MetricsPanel } from './MetricsPanel.js';
+import { 
+  parseUrl, 
+  generateTimingEstimate, 
+  findMatchingPerformanceEntry, 
+  extractTimingFromEntry, 
+  logPerformanceDebug, 
+  logMatchResult, 
+  logTimingEstimate 
+} from '../utils/performance.js';
 
 export function App() {
   const [services, setServices] = useState<TestService[]>([]);
@@ -49,75 +58,15 @@ export function App() {
 
       const resourceEntries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
       
-      console.log('🔍 Performance API调试信息:');
-      console.log('  - 总资源条目数:', resourceEntries.length);
-      console.log('  - 目标URL:', url);
-      console.log('  - 开始时间:', startTime, '| Fetch开始时间:', fetchStartTime);
-      
       // 解析目标URL
-      const targetUrl = new URL(url);
-      const targetHost = targetUrl.hostname;
-      const targetPath = targetUrl.pathname;
+      const targetUrl = parseUrl(url);
+      logPerformanceDebug(resourceEntries, targetUrl, startTime, fetchStartTime);
       
       // 寻找匹配的资源条目
-      let matchingEntry: PerformanceResourceTiming | null = null;
+      let matchingEntry = findMatchingPerformanceEntry(resourceEntries, targetUrl, fetchStartTime);
       
-      // 策略1: 精确URL匹配（忽略查询参数）
-      matchingEntry = resourceEntries.find(entry => {
-        try {
-          const entryUrl = new URL(entry.name);
-          const urlMatch = entryUrl.hostname === targetHost && 
-                          entryUrl.pathname === targetPath;
-          const timeMatch = Math.abs((entry.fetchStart || entry.startTime) - fetchStartTime) < 2000;
-          
-          if (urlMatch && timeMatch) {
-            console.log('✅ 精确匹配成功:', entry.name);
-            return true;
-          }
-          return false;
-        } catch {
-          return false;
-        }
-      }) || null;
-      
-      // 策略2: 主机名匹配 + 时间窗口
-      if (!matchingEntry) {
-        const candidates = resourceEntries
-          .filter(entry => {
-            const timeMatch = Math.abs((entry.fetchStart || entry.startTime) - fetchStartTime) < 5000;
-            const hostMatch = entry.name.includes(targetHost);
-            return timeMatch && hostMatch;
-          })
-          .sort((a, b) => Math.abs((a.fetchStart || a.startTime) - fetchStartTime) - 
-                         Math.abs((b.fetchStart || b.startTime) - fetchStartTime));
-                         
-        matchingEntry = candidates[0] || null;
-        if (matchingEntry) {
-          console.log('✅ 主机名匹配成功:', matchingEntry.name);
-        }
-      }
-      
-      // 策略3: 最近时间匹配（最后的备选方案）
-      if (!matchingEntry && resourceEntries.length > 0) {
-        const recentEntries = resourceEntries
-          .filter(entry => Math.abs((entry.fetchStart || entry.startTime) - fetchStartTime) < 10000)
-          .sort((a, b) => Math.abs((a.fetchStart || a.startTime) - fetchStartTime) - 
-                         Math.abs((b.fetchStart || b.startTime) - fetchStartTime));
-                         
-        matchingEntry = recentEntries[0] || null;
-        if (matchingEntry) {
-          console.log('⚠️ 时间匹配备选方案:', matchingEntry.name);
-        }
-      }
-
       if (matchingEntry) {
-        console.log('📊 找到匹配条目:', {
-          name: matchingEntry.name,
-          startTime: matchingEntry.startTime,
-          fetchStart: matchingEntry.fetchStart,
-          responseEnd: matchingEntry.responseEnd,
-          duration: matchingEntry.duration
-        });
+        logMatchResult(matchingEntry, '精确');
         
         // 使用Performance API的准确总时间
         if (matchingEntry.duration > 0) {
@@ -129,49 +78,34 @@ export function App() {
         }
 
         // 尝试提取详细时序信息（可能因跨域限制而无法获取）
-        const timing = {
-          dns: matchingEntry.domainLookupEnd - matchingEntry.domainLookupStart,
-          tcp: matchingEntry.connectEnd - matchingEntry.connectStart,
-          tls: matchingEntry.secureConnectionStart > 0 ? 
-               matchingEntry.connectEnd - matchingEntry.secureConnectionStart : 0,
-          waiting: matchingEntry.responseStart - matchingEntry.requestStart,
-          download: matchingEntry.responseEnd - matchingEntry.responseStart,
-          redirect: matchingEntry.redirectEnd - matchingEntry.redirectStart
-        };
+        const { timing, hasValidTiming } = extractTimingFromEntry(matchingEntry);
         
         console.log('🔍 时序提取结果:', timing);
         
         // 检查哪些时序数据有效（非零且非负）
-        let hasValidTiming = false;
-        
         if (timing.dns > 0) {
           details.dnsLookup = Math.round(timing.dns);
-          hasValidTiming = true;
         } else if (matchingEntry.domainLookupStart > 0) {
           details.dnsLookup = 0; // DNS缓存
         }
         
         if (timing.tcp > 0) {
           details.tcpConnect = Math.round(timing.tcp);
-          hasValidTiming = true;
         } else if (matchingEntry.connectStart > 0) {
           details.tcpConnect = 0; // 连接复用
         }
         
         if (timing.tls > 0) {
           details.tlsHandshake = Math.round(timing.tls);
-          hasValidTiming = true;
         }
         
         if (timing.waiting > 0) {
           details.waitingTime = Math.round(timing.waiting);
           details.firstByteTime = details.waitingTime;
-          hasValidTiming = true;
         }
         
         if (timing.download >= 0) {
           details.contentDownload = Math.round(timing.download);
-          hasValidTiming = true;
         }
         
         if (timing.redirect > 0) {
@@ -195,7 +129,9 @@ export function App() {
         // 如果没有详细时序数据（跨域限制），生成合理估算
         if (!hasValidTiming) {
           console.log('🌐 跨域限制：生成基于总时间的合理估算');
-          generateReasonableTimingEstimate(details, url);
+          const estimatedTiming = generateTimingEstimate(details.totalTime, targetUrl.isHttps);
+          Object.assign(details, estimatedTiming);
+          logTimingEstimate(details);
         }
         
       } else {
@@ -207,63 +143,22 @@ export function App() {
         
         // 生成估算数据
         console.log('🎭 生成估算数据');
-        generateReasonableTimingEstimate(details, url);
+        const estimatedTiming = generateTimingEstimate(details.totalTime, targetUrl.isHttps);
+        Object.assign(details, estimatedTiming);
+        logTimingEstimate(details);
       }
       
     } catch (error) {
       console.warn('❌ Performance API处理出错:', error);
-      generateReasonableTimingEstimate(details, url);
+      const targetUrl = parseUrl(url);
+      const estimatedTiming = generateTimingEstimate(details.totalTime, targetUrl.isHttps);
+      Object.assign(details, estimatedTiming);
+      logTimingEstimate(details);
     }
 
     return details;
   };
   
-  // 生成合理的时序估算
-  const generateReasonableTimingEstimate = (details: PerformanceDetails, url: string) => {
-    const totalTime = details.totalTime;
-    const isHttps = url.startsWith('https://');
-    
-    // 基于总时间按比例分配，确保逻辑一致性
-    const dnsRatio = 0.08;      // 8%
-    const tcpRatio = 0.12;      // 12%
-    const tlsRatio = isHttps ? 0.15 : 0;  // HTTPS: 15%, HTTP: 0%
-    const waitingRatio = 0.45;  // 45%
-    const downloadRatio = 0.10; // 10%
-    // 剩余时间作为缓冲
-    
-    const baseTime = totalTime * (1 - downloadRatio); // 为下载预留时间
-    
-    details.dnsLookup = Math.max(1, Math.round(baseTime * dnsRatio + Math.random() * 10));
-    details.tcpConnect = Math.max(1, Math.round(baseTime * tcpRatio + Math.random() * 15));
-    
-    if (isHttps) {
-      details.tlsHandshake = Math.max(1, Math.round(baseTime * tlsRatio + Math.random() * 20));
-    }
-    
-    details.waitingTime = Math.max(1, Math.round(baseTime * waitingRatio + Math.random() * 25));
-    details.firstByteTime = details.waitingTime;
-    
-    // 下载时间 = 总时间 - 其他步骤时间
-    const usedTime = (details.dnsLookup || 0) + (details.tcpConnect || 0) + 
-                    (details.tlsHandshake || 0) + (details.waitingTime || 0);
-    details.contentDownload = Math.max(1, totalTime - usedTime);
-    
-    // 模拟传输大小
-    details.transferSize = Math.floor(Math.random() * 8000) + 2000;
-    details.encodedBodySize = Math.floor(details.transferSize * 0.85);
-    details.decodedBodySize = Math.floor(details.transferSize * 1.1);
-    
-    console.log('🎯 估算数据生成完成:', {
-      总时间: totalTime,
-      DNS: details.dnsLookup,
-      TCP: details.tcpConnect,
-      TLS: details.tlsHandshake,
-      等待: details.waitingTime,
-      下载: details.contentDownload,
-      验证总和: usedTime + (details.contentDownload || 0)
-    });
-  };
-
   const updateTestResult = (serviceId: string, result: TestResult) => {
     setTestResults(prevResults => {
       const newResults = new Map(prevResults);
