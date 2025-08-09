@@ -1,9 +1,6 @@
-import { useState, useCallback } from 'preact/hooks';
-import { TestService, ServiceConfig, IPInfo } from '../types/index.js';
-import { 
-  isMobile,
-  isPerformanceAPIAvailable
-} from '../utils/performance.js';
+import { useState, useCallback, useEffect } from 'preact/hooks';
+import { ServiceConfig, IPInfo, TestService } from '../types/index.js';
+import { isMobile } from '../utils/performance.js';
 
 export function useAppConfig() {
   const [services, setServices] = useState<TestService[]>([]);
@@ -84,9 +81,8 @@ export function useAppConfig() {
     }
   }, [config]);
 
-  const getDeviceInfo = useCallback((): string => {
+  const getDeviceInfo = useCallback(() => {
     const isMobileDevice = isMobile();
-    const isPerformanceAvailable = isPerformanceAPIAvailable();
     const connection = (navigator as any).connection;
     const memory = (navigator as any).deviceMemory;
     
@@ -95,7 +91,6 @@ export function useAppConfig() {
     if (connection) {
       info += ` | 网络: ${connection.effectiveType || connection.type || 'Unknown'}`;
     }
-    info += ` | Performance API: ${isPerformanceAvailable ? '✅' : '❌'}`;
     
     return info;
   }, []);

@@ -7,114 +7,75 @@ interface MetricsPanelProps {
   services: TestService[];
 }
 
-// 子组件：MetricRow
-interface MetricRowProps {
-  name: string;
-  value: string | number;
-  className?: string;
-}
-
-function MetricRow({ name, value, className = '' }: MetricRowProps) {
-  return (
-    <div class="metric-row">
-      <span class="metric-name">{name}</span>
-      <span class={`metric-value ${className}`}>
-        {value}
-      </span>
-    </div>
-  );
-}
-
-// 子组件：MetricSection
-interface MetricSectionProps {
-  title: string;
-  children: any;
-}
-
-function MetricSection({ title, children }: MetricSectionProps) {
-  return (
-    <div class="metric-section">
-      <h4 class="section-title">{title}</h4>
-      {children}
-    </div>
-  );
-}
-
-// 子组件：MetricCard
-interface MetricCardProps {
-  service: TestService;
-  result: TestResult;
-}
-
-function MetricCard({ service, result }: MetricCardProps) {
-  const quality = getNetworkQuality(result.responseTime, result.performance);
-  
-  return (
-    <div class="metric-card transition hover:shadow-lg">
-      <div class="metric-card-header">
-        <div class="service-info">
-          <div class="service-name">{service.name}</div>
-          <div class="service-url break-words">{service.url}</div>
-        </div>
-        <div class="quality-badge" style={`background: ${quality.color}`}>
-          {quality.level}
-        </div>
-      </div>
-      
-      <div class="metric-sections">
-        <MetricSection title="">
-          <MetricRow 
-            name="响应时间"
-            value={`${result.performance?.totalTime || result.responseTime}ms`}
-            className="primary"
-          />
-          
-          {result.statusCode && (
-            <MetricRow 
-              name="状态码"
-              value={result.statusCode}
-              className={result.success ? 'success' : 'error'}
-            />
-          )}
-          
-          <MetricRow 
-            name="状态"
-            value={result.success ? '成功' : (result.error || '失败')}
-            className={result.success ? 'success' : 'error'}
-          />
-        </MetricSection>
-      </div>
-    </div>
-  );
-}
-
 // 主组件
 export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
   if (testResults.size === 0) {
     return null;
   }
 
+  // 准备图表数据
+  const chartData = Array.from(testResults.entries())
+    .map(([serviceId, result]) => {
+      const service = services.find(s => s.id === serviceId);
+      if (!service) return null;
+      
+      const quality = getNetworkQuality(result.responseTime, result.performance);
+      const responseTime = result.performance?.totalTime || result.responseTime;
+      
+      return {
+        name: service.name,
+        responseTime,
+        quality,
+        success: result.success,
+        error: result.error,
+        statusCode: result.statusCode
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null)
+    .sort((a, b) => a.responseTime - b.responseTime); // 按响应时间排序
+
+  const maxTime = Math.max(...chartData.map(d => d.responseTime));
+
   return (
     <div class="metrics-panel">
-      <div class="metrics-header">
-        <p class="metrics-description">
-          网络延迟测试结果
-        </p>
-      </div>
       
-      <div class="metrics-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-        {Array.from(testResults.entries()).map(([serviceId, result]) => {
-          const service = services.find(s => s.id === serviceId);
-          if (!service) return null;
-          
-          return (
-            <MetricCard 
-              key={serviceId}
-              service={service}
-              result={result}
-            />
-          );
-        })}
+      <div class="latency-chart">
+        {chartData.map((data, index) => (
+          <div key={data.name} class="chart-bar-container">
+            <div class="service-info">
+              <div class="service-name">{data.name}</div>
+              <div class="status-info">
+                <div class="quality-badge-small" style={`background: ${data.quality.color}`}>
+                  {data.quality.level}
+                </div>
+                {data.statusCode && (
+                  <div class="status-code" style={`color: ${data.success ? '#28a745' : '#dc3545'}`}>
+                    {data.statusCode}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div class="bar-wrapper">
+              <div 
+                class="latency-bar"
+                style={`
+                  width: ${(data.responseTime / maxTime) * 100}%;
+                  background-color: ${data.success ? data.quality.color : '#dc3545'};
+                `}
+              >
+                <span class="bar-value">
+                  {data.responseTime}ms
+                </span>
+              </div>
+              {!data.success && (
+                <span class="error-indicator">
+                  {data.error || '失败'}
+                </span>
+              )}
+            </div>
+            <div class="service-url">{services.find(s => s.name === data.name)?.url}</div>
+          </div>
+        ))}
       </div>
     </div>
   );
