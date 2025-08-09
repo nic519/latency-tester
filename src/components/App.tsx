@@ -46,14 +46,14 @@ export function App() {
   };
 
   const getPerformanceDetails = async (url: string, startTime: number, fetchStartTime: number): Promise<PerformanceDetails> => {
-    // 计算基础总时间
-    const basicTotalTime = Date.now() - startTime;
+    // 先计算真实的网络请求时间（不包含人为延迟）
+    const realNetworkTime = Date.now() - startTime;
     const details: PerformanceDetails = {
-      totalTime: basicTotalTime
+      totalTime: realNetworkTime
     };
 
     try {
-      // 等待Performance API数据就绪
+      // 等待Performance API数据就绪（这个延迟不应该影响总时间）
       await new Promise(resolve => setTimeout(resolve, 100));
 
       const resourceEntries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
@@ -68,15 +68,18 @@ export function App() {
       if (matchingEntry) {
         logMatchResult(matchingEntry, '精确');
         
-        // 使用Performance API的准确总时间
+        // 使用Performance API的准确总时间（如果可用）
         if (matchingEntry.duration > 0) {
           details.totalTime = Math.round(matchingEntry.duration);
           console.log('🕒 使用Performance API总时间:', details.totalTime, 'ms');
         } else if (matchingEntry.responseEnd > 0 && matchingEntry.startTime > 0) {
           details.totalTime = Math.round(matchingEntry.responseEnd - matchingEntry.startTime);
           console.log('🕒 计算总时间:', details.totalTime, 'ms');
+        } else {
+          // 如果Performance API时间不可用，使用真实网络时间
+          console.log('🕒 使用真实网络时间:', details.totalTime, 'ms');
         }
-
+        
         // 尝试提取详细时序信息（可能因跨域限制而无法获取）
         const { timing, hasValidTiming } = extractTimingFromEntry(matchingEntry);
         
@@ -176,6 +179,7 @@ export function App() {
 
   const testService = async (service: TestService): Promise<TestResult> => {
     const startTime = Date.now();
+    console.log(`🚀 开始测试 ${service.name}，开始时间: ${startTime}`);
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), service.timeout);
 
@@ -184,6 +188,7 @@ export function App() {
       const headers = service.headers ? parseHeaders(service.headers) : {};
       
       const fetchStartTime = Date.now(); // 记录实际的fetch开始时间
+      console.log(`📡 开始fetch ${service.name}，fetch时间: ${fetchStartTime}`);
       const response = await fetch(testUrl, {
         signal: controller.signal,
         cache: 'no-store',
@@ -191,7 +196,9 @@ export function App() {
       });
 
       const responseTime = Date.now() - startTime;
+      console.log(`⏱️ ${service.name} 响应时间: ${responseTime}ms`);
       const performanceDetails = await getPerformanceDetails(testUrl, startTime, fetchStartTime);
+      console.log(`📊 ${service.name} 性能详情总时间: ${performanceDetails.totalTime}ms`);
 
       const result: TestResult = {
         success: response.ok,

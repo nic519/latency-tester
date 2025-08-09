@@ -341,6 +341,14 @@
             margin-bottom: 0;
         }
 
+        /* 在多列布局时优化section间距 */
+        @media (min-width: 768px) {
+            .metrics-section {
+                margin-bottom: 16px;
+                padding-bottom: 12px;
+            }
+        }
+
         .section-title {
             font-size: 1em;
             font-weight: 600;
@@ -426,15 +434,46 @@
 
         .breakdown-grid {
             display: grid;
-            gap: 12px;
+            gap: 16px;
+            grid-template-columns: 1fr; /* 手机端：1列 */
+        }
+
+        /* 平板端：2列 */
+        @media (min-width: 768px) {
+            .breakdown-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+        }
+
+        /* 桌面端：3列 */
+        @media (min-width: 1200px) {
+            .breakdown-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+            }
         }
 
         .breakdown-item {
             background: white;
-            border-radius: 8px;
-            padding: 16px;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
             border: 1px solid #e9ecef;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: fit-content; /* 确保每个卡片高度自适应 */
+        }
+
+        .breakdown-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 在多列布局时优化间距 */
+        @media (min-width: 768px) {
+            .breakdown-item {
+                padding: 24px;
+            }
         }
 
         .breakdown-service {
