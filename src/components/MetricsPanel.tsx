@@ -18,13 +18,13 @@ function getNetworkQuality(responseTime: number, performance?: PerformanceDetail
   const totalTime = performance?.totalTime || responseTime;
   
   if (totalTime < 100) {
-    return { level: '优秀', color: '#28a745', description: '网络连接质量极佳' };
+    return { level: '优', color: '#28a745', description: '网络连接质量极佳' };
   } else if (totalTime < 300) {
-    return { level: '良好', color: '#20c997', description: '网络连接质量良好' };
+    return { level: '良', color: '#20c997', description: '网络连接质量良好' };
   } else if (totalTime < 1000) {
     return { level: '一般', color: '#ffc107', description: '网络连接质量一般' };
   } else if (totalTime < 3000) {
-    return { level: '较差', color: '#fd7e14', description: '网络连接较慢' };
+    return { level: '差', color: '#fd7e14', description: '网络连接较慢' };
   } else {
     return { level: '很差', color: '#dc3545', description: '网络连接很慢' };
   }
@@ -167,55 +167,6 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
                     </div>
                   )}
                 </div>
-
-                {/* 数据传输指标 */}
-                {result.performance && (
-                  <div class="metrics-section">
-                    <h4 class="section-title">数据传输分析</h4>
-                    
-                    {result.performance.firstByteTime && (
-                      <div class="metric-row">
-                        <span class="metric-name">首字节时间 (TTFB)</span>
-                        <span class="metric-value">{result.performance.firstByteTime}ms</span>
-                      </div>
-                    )}
-                    
-                    {result.performance.waitingTime && (
-                      <div class="metric-row">
-                        <span class="metric-name">服务器处理时间</span>
-                        <span class="metric-value">{result.performance.waitingTime}ms</span>
-                      </div>
-                    )}
-                    
-                    {result.performance.contentDownload && (
-                      <div class="metric-row">
-                        <span class="metric-name">内容下载时间</span>
-                        <span class="metric-value">{result.performance.contentDownload}ms</span>
-                      </div>
-                    )}
-                    
-                    {result.performance.transferSize && (
-                      <div class="metric-row">
-                        <span class="metric-name">传输大小</span>
-                        <span class="metric-value">{formatBytes(result.performance.transferSize)}</span>
-                      </div>
-                    )}
-                    
-                    {result.performance.encodedBodySize && (
-                      <div class="metric-row">
-                        <span class="metric-name">编码后大小</span>
-                        <span class="metric-value">{formatBytes(result.performance.encodedBodySize)}</span>
-                      </div>
-                    )}
-                    
-                    {result.performance.decodedBodySize && (
-                      <div class="metric-row">
-                        <span class="metric-name">解码后大小</span>
-                        <span class="metric-value">{formatBytes(result.performance.decodedBodySize)}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
 
                 {/* 性能建议 */}
                 <div class="metrics-section">

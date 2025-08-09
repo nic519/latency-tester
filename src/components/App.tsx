@@ -3,6 +3,8 @@ import { useState, useEffect } from 'preact/hooks';
 import { TestService, ServiceConfig, TestResult, IPInfo, PerformanceDetails } from '../types/index.js';
 import { StatusIndicator } from './StatusIndicator.js';
 import { MetricsPanel } from './MetricsPanel.js';
+import { CopyButton } from './CopyButton.js';
+import { useCopyResults } from '../utils/useCopyResults.js';
 import { 
   parseUrl, 
   generateTimingEstimate, 
@@ -22,6 +24,8 @@ export function App() {
   const [ipAddress, setIpAddress] = useState('Loading...');
   const [config, setConfig] = useState<ServiceConfig | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
+  // 使用复制功能Hook
+  const { copyStatus, copyResults, canCopy } = useCopyResults(testResults, services);
 
   const parseHeaders = (headersString: string): Record<string, string> => {
     const headers: Record<string, string> = {};
@@ -335,14 +339,23 @@ export function App() {
     <div class="container">
       <div class="header">
         <div class="header-content">
-          <h1>Network Connection Test</h1>
+          <h1>Connection Test</h1>
           <p>IP: {ipAddress}</p>
         </div>
-        <StatusIndicator 
-          status={overallStatus} 
-          completedTests={completedTests}
-          totalTests={totalTests}
-        />
+        <div class="header-actions">
+          {canCopy && (
+            <CopyButton 
+              copyStatus={copyStatus}
+              onCopy={copyResults}
+              compact={true}
+            />
+          )} 
+          <StatusIndicator 
+            status={overallStatus} 
+            completedTests={completedTests}
+            totalTests={totalTests}
+          /> 
+        </div>
       </div> 
 
       <MetricsPanel testResults={testResults} services={services} />
