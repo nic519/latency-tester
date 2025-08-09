@@ -1,0 +1,53 @@
+{
+  "services": [
+    {
+      "name": "百度搜索",
+      "url": "https://www.baidu.com/favicon.ico",
+      "id": "baidu",
+      "timeout": 15000
+    }, 
+    {
+      "name": "阿里云CDN",
+      "url": "https://img.alicdn.com/tfs/TB1Ly5oS3HqK1RjSZFPXXcwapXa-238-54.png",
+      "id": "alibaba-cdn",
+      "timeout": 15000
+    },
+    {
+      "name": "网易云音乐",
+      "url": "https://s1.music.126.net/style/favicon.ico",
+      "id": "netease-music",
+      "timeout": 20000
+    },
+    {
+      "name": "知乎",
+      "url": "https://static.zhihu.com/heifetz/favicon.ico",
+      "id": "zhihu",
+      "timeout": 15000
+    },
+    {
+      "name": "美团",
+      "url": "https://lx0.meituan.com",
+      "id": "meituan",
+      "timeout": 15000
+    },
+    {
+      "name": "美团2",
+      "url": "https://m4.d.meituan.net",
+      "id": "meituan-cdn",
+      "timeout": 15000
+    },
+    {
+      "name": "猫眼",
+      "url": "https://yanchu.maoyan.com/myshow/ajax/channelPage/module?categoryId=1&optimus_risk_level=71&optimus_code=10&uuid=0000000000000F09BD30289D14442883DEA330BF13145A175466507116414377&clientPlatform=2&sellChannel=5&cityId=20&token=AgENISan71ew0NP0IdIsjPxOZBEe6sIAmsynadMHOub0d4kJGNfA4mrdyx1saolehXtfAzHBLDEYxQAAAAC_KwAAcAeWTBNco3gKlPwPUOAAALSt7IlwC8kXxMRoRsS6diG29iLbL0T8nF51dr-Q4TZr&ax=193056183&bx=193056183&yodaReady=h5&csecplatform=4&csecversion=3.2.1",
+      "headers": "Host:yanchu.maoyan.com\nUser-Agent:Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 TitansX/20.0.1.old KNB/1.0 iOS/18.5 imovie/com.meituan.imovie/9.71.0 imovie/9.71.0 App/10410/9.71.0 iPhone/iPhone",
+      "id": "maoyan",
+      "timeout": 15000
+    }
+  ],
+  "dnsConfig": {
+    "url": "https://dns.alidns.com/resolve?name=baidu.com&type=A"
+  },
+  "ipApiConfig": {
+    "url": "https://ipapi.co/json/"
+  }
+} 
