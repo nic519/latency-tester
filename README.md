@@ -1,206 +1,312 @@
 # 网络延迟测试工具
 
-一个基于 TypeScript 的网络连接测试工具，用于测试多个服务的网络延迟和可用性。
+一个基于 TypeScript + Preact + Vite 的现代化网络连接测试工具，用于测试多个服务的网络延迟和可用性。
 
-## 特性
+## 🚀 特性
 
-- ✅ TypeScript 编写，提供类型安全
-- ✅ 通过配置文件管理测试服务
-- ✅ **构建时自定义配置** - 支持指定不同的URL列表配置
-- ✅ **跨平台脚本** - 兼容Windows、macOS、Linux系统
-- ✅ 实时显示测试结果和延迟时间
-- ✅ 响应式设计，支持移动端和桌面端
-- ✅ DNS 解析信息显示
-- ✅ IP 地址自动获取
-- ✅ 多种预设配置模板（基础、CDN、中国大陆网络）
-- ✅ 优雅的HTTP服务器（支持CORS、缓存控制、错误处理）
+- ✅ **现代技术栈**: TypeScript + Preact + Vite，提供类型安全和快速开发体验
+- ✅ **配置驱动**: 通过JSON配置文件管理测试服务，支持构建时自定义配置
+- ✅ **跨平台兼容**: 兼容 Windows、macOS、Linux 系统的构建和部署脚本
+- ✅ **实时监控**: 实时显示测试结果、延迟时间和网络质量评级
+- ✅ **响应式设计**: 完美适配移动端和桌面端，支持触摸操作
+- ✅ **智能适配**: 自动检测移动设备并调整超时时间和错误处理
+- ✅ **用户友好**: IP地址自动获取、DNS解析信息显示、一键复制结果
+- ✅ **多种预设**: 提供基础服务、CDN、中国大陆网络等多种配置模板
+- ✅ **优雅服务**: 内置HTTP服务器支持CORS、缓存控制、错误处理
 
-## 项目结构
+## 🏗️ 项目架构
 
+### 技术栈
+- **前端框架**: Preact 10.x (轻量级React替代方案)
+- **开发语言**: TypeScript 5.x (类型安全)
+- **构建工具**: Vite 5.x (快速构建和热重载)
+- **样式方案**: 原生CSS + CSS变量 (现代CSS特性)
+- **HTTP请求**: 原生Fetch API + AbortController (现代浏览器API)
+- **状态管理**: Preact Hooks (useState, useEffect, useCallback)
+
+### 目录结构
 ```
 latency-tester/
 ├── src/
-│   ├── config/
-│   │   └── services.json      # 默认服务配置文件
-│   ├── types/
-│   │   └── index.ts          # TypeScript 类型定义
-│   ├── network-tester.ts     # 主要测试逻辑
-│   └── main.ts               # 入口文件
-├── scripts/                  # 构建和开发脚本
-│   ├── clean.js              # 跨平台清理脚本
-│   └── serve.js              # 跨平台HTTP服务器脚本
-├── configs/                  # 示例配置文件目录
-│   ├── example-basic.json    # 基础服务配置
-│   ├── example-cdn.json      # CDN测试配置
-│   └── example-china.json    # 中国大陆网络配置
-├── dist/                     # 编译输出目录
-├── build.js                  # 构建脚本
-├── index.html               # 主页面
-├── tsconfig.json           # TypeScript 配置
-└── package.json            # 项目配置
+│   ├── components/          # React组件
+│   │   ├── App.tsx         # 主应用组件
+│   │   ├── MetricsPanel.tsx # 指标面板组件
+│   │   ├── StatusIndicator.tsx # 状态指示器
+│   │   └── CopyButton.tsx  # 复制按钮组件
+│   ├── hooks/              # 自定义Hooks
+│   │   ├── useAppConfig.ts # 应用配置管理
+│   │   └── useNetworkTest.ts # 网络测试逻辑
+│   ├── utils/              # 工具函数
+│   │   ├── performance.ts  # 性能测试工具
+│   │   └── useCopyResults.ts # 结果复制工具
+│   ├── types/              # TypeScript类型定义
+│   │   └── index.ts        # 核心类型接口
+│   ├── styles/             # 样式文件
+│   │   ├── global.css      # 全局样式
+│   │   └── components.css  # 组件样式
+│   ├── config/             # 默认配置
+│   │   └── services.json   # 默认服务配置
+│   └── main.tsx            # 应用入口文件
+├── configs/                # 预设配置模板
+│   ├── example-basic.json  # 基础服务配置
+│   ├── example-cdn.json    # CDN测试配置
+│   └── example-china.json  # 中国大陆网络配置
+├── public/                 # 静态资源
+│   └── config/             # 运行时配置目录
+├── index.html              # HTML模板
+├── vite.config.js          # Vite构建配置
+├── tsconfig.json          # TypeScript配置
+└── package.json           # 项目配置
 ```
 
-## 快速开始
+## 📦 快速开始
 
-### 1. 安装依赖
+### 环境要求
+- Node.js 16+ 
+- npm 7+ 或 yarn 1.22+
 
+### 1. 克隆并安装
 ```bash
+git clone <repository-url>
+cd latency-tester
 npm install
 ```
 
-### 2. 编译 TypeScript
-
+### 2. 开发模式
 ```bash
-npm run build
-```
-
-### 3. 启动服务
-
-```bash
-npm start
-```
-
-或者分别运行：
-
-```bash
-npm run build
-npm run serve
-```
-
-### 4. 访问应用
-
-打开浏览器访问 `http://localhost:8080`
-
-## 开发模式
-
-启用 TypeScript 监听模式，自动编译：
-
-```bash
+# 启动开发服务器（使用example-china.json配置）
 npm run dev
+
+# 访问 http://localhost:3000
 ```
 
-## 构建时自定义配置
-
-### 使用预设配置
-
-项目提供了多个预设配置模板：
-
+### 3. 生产构建
 ```bash
-# 使用基础服务配置（Google DNS、Cloudflare、GitHub等）
-npm run build -- --config configs/example-basic.json
+# 构建生产版本
+npm run build
 
-# 使用CDN测试配置（AWS CloudFront、Cloudflare CDN、Google Fonts等）
-npm run build -- --config configs/example-cdn.json
-
-# 使用中国大陆网络配置（百度、腾讯云、阿里云等）
-npm run build -- --config configs/example-china.json
+# 预览构建结果
+npm run preview
 ```
 
-### 使用自定义配置
+## ⚙️ 配置管理
 
-1. 创建您自己的配置文件：
+### 预设配置模板
 
+项目提供了三种预设配置，适用于不同的测试场景：
+
+#### 基础服务配置 (`example-basic.json`)
+```bash
+npm run dev  # 默认使用基础配置
+```
+包含：Google DNS、Cloudflare、GitHub、Stack Overflow等国际服务
+
+#### CDN测试配置 (`example-cdn.json`)  
+```bash
+VITE_CONFIG=cdn npm run dev
+```
+包含：AWS CloudFront、Cloudflare CDN、Google Fonts、jsDelivr等CDN服务
+
+#### 中国大陆网络配置 (`example-china.json`)
+```bash
+VITE_CONFIG=china npm run dev  # 默认配置
+```
+包含：百度、阿里云、知乎、美团、猫眼等国内服务
+
+### 自定义配置
+
+#### 1. 创建配置文件
 ```json
 {
   "services": [
     {
-      "name": "服务名称",
-      "url": "https://example.com/api",
-      "id": "unique-id",
-      "timeout": 20000
+      "name": "服务显示名称",
+      "url": "https://example.com/api/endpoint",
+      "id": "unique-service-id",
+      "timeout": 15000,
+      "headers": "Content-Type: application/json\nAuthorization: Bearer token"
     }
   ],
-  "dnsConfig": {
-    "url": "DNS查询地址"
-  },
   "ipApiConfig": {
-    "url": "IP获取API地址"
+    "url": "https://ipapi.co/json/"
   }
 }
 ```
 
-2. 使用配置文件构建：
+#### 2. 配置字段说明
+- `name`: 在UI中显示的服务名称
+- `url`: 测试目标URL（建议使用小文件如favicon.ico）
+- `id`: 唯一标识符（用于DOM元素ID和结果映射）
+- `timeout`: 超时时间（毫秒，移动端会自动延长1.5倍）
+- `headers`: 可选的HTTP请求头（多行格式）
+- `ipApiConfig.url`: 获取用户IP信息的API地址
 
+#### 3. 使用自定义配置
 ```bash
-# 通过命令行参数指定配置文件
-npm run build -- --config /path/to/your/config.json
+# 开发模式使用自定义配置
+VITE_CONFIG_PATH=./my-config.json npm run dev
 
-# 或使用环境变量
-LATENCY_CONFIG=/path/to/your/config.json npm run build
+# 或者直接替换public/config/services.json文件
+cp my-config.json public/config/services.json
+npm run dev
 ```
 
-### 配置文件格式
+## 🛠️ 开发指南
 
-每个服务配置项包含以下字段：
+### 代码规范
 
-- `name`: 显示名称
-- `url`: 测试的URL地址
-- `id`: 唯一标识符（用于DOM元素ID）
-- `timeout`: 超时时间（毫秒）
+#### TypeScript 最佳实践
+- ✅ 启用严格模式 (`strict: true`)
+- ✅ 使用接口定义数据结构
+- ✅ 避免使用 `any` 类型
+- ✅ 为函数参数和返回值添加类型注解
 
-### 默认配置
+#### 组件设计原则
+- ✅ 单一职责：每个组件只负责一个功能
+- ✅ Props接口：为所有组件定义Props接口
+- ✅ 错误边界：合理处理错误状态
+- ✅ 性能优化：使用 `useCallback` 和 `useMemo`
 
-如果不指定配置文件，将使用 `src/config/services.json` 中的默认配置。
+#### Hooks 使用规范
+- ✅ 自定义Hooks以 `use` 开头命名
+- ✅ 将相关逻辑封装到自定义Hooks中
+- ✅ 合理使用依赖数组避免无限循环
+- ✅ 清理副作用（定时器、事件监听器）
 
-## 可用脚本
+### 性能优化
 
-- `npm run build` - 使用默认配置编译 TypeScript 代码
-- `npm run build -- --config <path>` - 使用指定配置文件编译
-- `npm run build:custom <config-file>` - 快捷方式使用自定义配置编译
-- `npm run dev` - 开发模式（监听文件变化）
-- `npm run clean` - 清理编译输出
-- `npm run serve` - 启动 HTTP 服务器
-- `npm start` - 构建并启动服务
+#### 网络请求优化
+- 使用 `AbortController` 支持请求取消
+- 移动端自动延长超时时间
+- 使用 `no-cors` 模式避免CORS问题
+- 添加随机参数避免缓存影响
 
-### 构建示例
+#### 渲染性能
+- 使用 `Map` 数据结构提高查找效率
+- 避免在渲染函数中创建新对象
+- 合理使用 `useCallback` 缓存函数引用
+
+### 测试建议
+
+虽然当前项目暂未包含测试，但建议添加：
 
 ```bash
-# 默认构建
+# 推荐的测试库
+npm install --save-dev @testing-library/preact @testing-library/jest-dom vitest jsdom
+```
+
+推荐测试覆盖：
+- 组件渲染测试
+- Hooks逻辑测试  
+- 网络请求模拟测试
+- 错误边界测试
+
+## 📱 移动端适配
+
+### 自动检测和优化
+- **设备检测**: 自动识别移动设备
+- **超时调整**: 移动端超时时间自动延长1.5倍
+- **错误处理**: 移动端显示更详细的网络错误信息
+- **触摸优化**: 按钮和交互元素适配触摸操作
+
+### 响应式设计
+- **断点设置**: 768px为移动端断点
+- **布局调整**: 移动端采用垂直布局
+- **字体缩放**: 移动端字体大小自动调整
+- **间距优化**: 移动端减少组件间距
+
+## 🔧 可用脚本
+
+```bash
+# 开发
+npm run dev              # 开发模式（热重载）
+npm run build            # 生产构建
+npm run preview          # 预览构建结果
+
+# 配置相关
+VITE_CONFIG=basic npm run dev    # 使用基础配置
+VITE_CONFIG=cdn npm run dev      # 使用CDN配置  
+VITE_CONFIG=china npm run dev    # 使用中国配置（默认）
+```
+
+## 🚀 部署指南
+
+### 静态部署
+```bash
+# 构建
 npm run build
 
-# 使用预设配置
-npm run build -- --config configs/example-basic.json
-npm run build -- --config configs/example-cdn.json
-npm run build -- --config configs/example-china.json
-
-# 使用自定义配置
-npm run build -- --config my-custom-config.json
-
-# 使用环境变量
-LATENCY_CONFIG=configs/example-basic.json npm run build
-
-# 构建并启动（使用自定义配置）
-npm run build -- --config configs/example-cdn.json && npm run serve
+# 部署 dist/ 目录到任意静态服务器
+# 如：Nginx, Apache, GitHub Pages, Netlify, Vercel
 ```
 
-## 跨平台脚本
+### Docker 部署
+```dockerfile
+FROM nginx:alpine
+COPY dist/ /usr/share/nginx/html/
+COPY nginx.conf /etc/nginx/nginx.conf
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+```
 
-项目使用纯Node.js编写的跨平台脚本，无需依赖系统特定命令：
+### 环境变量
+- `VITE_CONFIG`: 指定配置类型 (basic|cdn|china)
+- `VITE_CONFIG_PATH`: 自定义配置文件路径
 
-### 清理脚本 (`scripts/clean.js`)
-- 🗑️ 递归删除dist目录及其所有内容
-- 📁 智能检测目录是否存在
-- ✅ 兼容Windows、macOS、Linux
-- 🛡️ 错误处理和详细日志
+## 🔍 故障排除
 
-### 服务器脚本 (`scripts/serve.js`)
-- 🚀 轻量级HTTP服务器
-- 🌐 支持CORS跨域请求
-- 📄 智能MIME类型识别
-- 🚫 开发环境缓存控制
-- 📝 详细的访问日志
-- 🛑 优雅关闭处理
-- 🎨 美观的错误页面
+### 常见问题
 
-### 优势
-- 不依赖系统命令（如rm、http-server等）
-- 统一的开发体验，无论在什么操作系统
-- 更好的错误处理和用户反馈
-- 可自定义端口和主机地址
+#### 1. 配置文件加载失败
+- 检查 `public/config/services.json` 是否存在
+- 验证JSON格式是否正确
+- 确认服务器是否正确提供静态文件
 
-## 技术栈
+#### 2. CORS错误
+- 项目使用 `no-cors` 模式避免大部分CORS问题
+- 如需获取响应内容，请配置目标服务器的CORS头
 
-- TypeScript 5.0+
-- 原生 fetch + AbortController（HTTP 请求与超时）
-- 原生 Node.js HTTP 模块（开发服务器）
-- 原生 DOM API 
+#### 3. 移动端网络问题
+- 移动网络通常较慢，已自动延长超时时间
+- 某些移动网络可能阻止特定域名，这是正常现象
+
+#### 4. 性能问题
+- 避免同时测试过多服务（建议≤10个）
+- 选择响应较快的测试端点（如favicon.ico）
+- 考虑网络环境和设备性能限制
+
+### 调试技巧
+```bash
+# 启用详细日志
+localStorage.setItem('debug', 'true')
+
+# 查看网络请求
+# 打开浏览器开发者工具 → Network 标签
+```
+
+## 🤝 贡献指南
+
+### 代码提交规范
+- 使用语义化提交信息
+- 确保代码通过TypeScript检查
+- 添加必要的注释和文档
+
+### 功能建议
+- 支持更多网络协议测试
+- 添加历史数据记录
+- 实现测试结果对比
+- 支持自定义测试间隔
+
+## 📄 许可证
+
+MIT License - 详见 [LICENSE](LICENSE) 文件
+
+## 🔗 相关链接
+
+- [Preact 官方文档](https://preactjs.com/)
+- [TypeScript 官方文档](https://www.typescriptlang.org/)
+- [Vite 官方文档](https://vitejs.dev/)
+
+---
+
+**注意**: 本工具仅用于网络连接测试，请遵守目标服务的使用条款和频率限制。 

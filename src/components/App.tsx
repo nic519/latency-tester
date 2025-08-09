@@ -1,4 +1,3 @@
-import { h } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { useAppConfig } from '../hooks/useAppConfig';
 import { useNetworkTest } from '../hooks/useNetworkTest';
@@ -15,7 +14,9 @@ function ConfigError({ error }: { error: string }) {
       <p>{error}</p>
       <p>请检查以下事项：</p>
       <ul>
-        <li>配置文件是否存在于 <code>public/config/services.json</code></li>
+        <li>
+          配置文件是否存在于 <code>public/config/services.json</code>
+        </li>
         <li>配置文件格式是否正确</li>
         <li>是否包含有效的服务列表</li>
         <li>网络连接是否正常</li>
@@ -36,14 +37,14 @@ interface AppHeaderProps {
 }
 
 // Header组件
-function AppHeader({ 
-  ipAddress, 
-  overallStatus, 
-  completedTests, 
-  totalTests, 
-  canCopy, 
-  copyStatus, 
-  onCopy 
+function AppHeader({
+  ipAddress,
+  overallStatus,
+  completedTests,
+  totalTests,
+  canCopy,
+  copyStatus,
+  onCopy,
 }: AppHeaderProps) {
   return (
     <header class="app-header">
@@ -53,10 +54,10 @@ function AppHeader({
           当前IP: {ipAddress} | 测试进度: {completedTests}/{totalTests}
         </p>
       </div>
-      
+
       <div class="header-actions">
         <StatusIndicator status={overallStatus} />
-        <CopyButton 
+        <CopyButton
           copyStatus={copyStatus}
           onCopy={onCopy}
           disabled={!canCopy}
@@ -70,22 +71,20 @@ function AppHeader({
 // 主应用组件
 export function App() {
   // 使用自定义hooks
-  const { 
-    services, 
-    configError, 
-    ipAddress, 
-    initializeApp 
-  } = useAppConfig();
+  const { services, configError, ipAddress, initializeApp } = useAppConfig();
 
-  const { 
-    testResults, 
-    overallStatus, 
-    completedTests, 
-    totalTests, 
-    startAllTests 
+  const {
+    testResults,
+    overallStatus,
+    completedTests,
+    totalTests,
+    startAllTests,
   } = useNetworkTest();
 
-  const { copyStatus, copyResults, canCopy } = useCopyResults(testResults, services);
+  const { copyStatus, copyResults, canCopy } = useCopyResults(
+    testResults,
+    services
+  );
 
   // 初始化应用
   useEffect(() => {
@@ -95,7 +94,7 @@ export function App() {
         await startAllTests(loadedConfig.services);
       }
     };
-    
+
     init();
   }, []);
 
@@ -107,7 +106,7 @@ export function App() {
   // 主界面
   return (
     <div class="container">
-      <AppHeader 
+      <AppHeader
         ipAddress={ipAddress}
         overallStatus={overallStatus}
         completedTests={completedTests}
@@ -120,4 +119,4 @@ export function App() {
       <MetricsPanel testResults={testResults} services={services} />
     </div>
   );
-} 
+}

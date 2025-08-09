@@ -1,8 +1,8 @@
-import { PerformanceDetails } from '../types/index.js';
-
 // 移动端检测
 export function isMobile(): boolean {
-  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent
+  );
 }
 
 // URL解析工具
@@ -20,7 +20,7 @@ export function parseUrl(url: string): ParsedUrl {
       hostname: urlObj.hostname,
       pathname: urlObj.pathname,
       isHttps: url.startsWith('https://'),
-      original: url
+      original: url,
     };
   } catch {
     // 如果 URL 解析失败，返回基本信息
@@ -28,7 +28,7 @@ export function parseUrl(url: string): ParsedUrl {
       hostname: url,
       pathname: '',
       isHttps: url.startsWith('https://'),
-      original: url
+      original: url,
     };
   }
-} 
+}

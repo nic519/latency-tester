@@ -1,37 +1,39 @@
-import { h } from 'preact';
-
 interface StatusIndicatorProps {
   status: 'running' | 'finished' | 'error';
   completedTests?: number;
   totalTests?: number;
 }
 
-export function StatusIndicator({ status, completedTests = 0, totalTests = 0 }: StatusIndicatorProps) {
+export function StatusIndicator({
+  status,
+  completedTests = 0,
+  totalTests = 0,
+}: StatusIndicatorProps) {
   const getStatusConfig = () => {
     switch (status) {
       case 'running':
         return {
           className: 'status-indicator status-running',
           text: `Testing (${completedTests}/${totalTests})`,
-          showSpinner: true
+          showSpinner: true,
         };
       case 'finished':
         return {
           className: 'status-indicator status-finished',
           text: 'Complete',
-          showSpinner: false
+          showSpinner: false,
         };
       case 'error':
         return {
           className: 'status-indicator status-error',
           text: 'Error',
-          showSpinner: false
+          showSpinner: false,
         };
       default:
         return {
           className: 'status-indicator',
           text: '',
-          showSpinner: false
+          showSpinner: false,
         };
     }
   };
@@ -44,4 +46,4 @@ export function StatusIndicator({ status, completedTests = 0, totalTests = 0 }: 
       <span>{text}</span>
     </div>
   );
-} 
+}

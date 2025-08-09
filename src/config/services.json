@@ -37,10 +37,7 @@
       "timeout": 15000
     }
   ],
-  "dnsConfig": {
-    "url": "https://dns.alidns.com/resolve?name=baidu.com&type=A"
-  },
   "ipApiConfig": {
     "url": "https://ipapi.co/json/"
   }
-} 
+}

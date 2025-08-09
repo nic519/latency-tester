@@ -9,7 +9,7 @@
     {
       "name": "Cloudflare DNS",
       "url": "https://cloudflare-dns.com/dns-query?name=cloudflare.com&type=A",
-      "id": "cloudflare-dns", 
+      "id": "cloudflare-dns",
       "timeout": 10000
     },
     {
@@ -22,4 +22,4 @@
   "ipApiConfig": {
     "url": "https://ipapi.co/json/"
   }
-} 
+}

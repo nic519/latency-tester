@@ -2,7 +2,11 @@
 
 /* Header 组件 */
 .app-header {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
   color: white;
   padding: var(--space-6) var(--space-5);
   display: flex;
@@ -51,27 +55,27 @@
     align-items: stretch;
     gap: var(--space-2);
   }
-  
+
   .header-content {
     flex: 1;
   }
-  
+
   .header-title {
     font-size: var(--text-xl);
     margin-bottom: var(--space-1);
   }
-  
+
   .header-subtitle {
     font-size: var(--text-sm);
     margin-bottom: var(--space-1);
   }
-  
+
   .header-device-info {
     font-size: var(--text-xs);
     line-height: 1.4;
     word-break: break-word;
   }
-  
+
   .header-actions {
     display: flex;
     justify-content: space-between;
@@ -85,11 +89,11 @@
     padding: var(--space-3);
     gap: var(--space-2);
   }
-  
+
   .header-title {
     font-size: var(--text-lg);
   }
-  
+
   .header-subtitle {
     font-size: var(--text-xs);
   }
@@ -143,8 +147,13 @@
 }
 
 @keyframes statusPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
 }
 
 .spinner {
@@ -157,8 +166,12 @@
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* 移动端状态指示器优化 */
@@ -182,7 +195,11 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-6);
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
   color: white;
   border: none;
   border-radius: var(--radius-full);
@@ -214,7 +231,11 @@
 }
 
 .copy-button.success {
-  background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-light) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-secondary) 0%,
+    var(--color-secondary-light) 100%
+  );
 }
 
 .copy-button.error {
@@ -416,7 +437,8 @@
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-primary);
-  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  font-family:
+    'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
 }
 
 .metric-value.primary {
@@ -476,74 +498,74 @@
   .metrics-panel {
     padding: var(--space-4) var(--space-3);
   }
-  
+
   .metrics-header {
     margin-bottom: var(--space-5);
   }
-  
+
   .metrics-description {
     font-size: var(--text-xs);
   }
-  
+
   .metric-card {
     padding: var(--space-3);
   }
-  
+
   .metric-card-header {
     flex-direction: column;
     gap: var(--space-2);
     align-items: stretch;
   }
-  
+
   .service-name {
     font-size: var(--text-base);
     margin-bottom: var(--space-1);
   }
-  
+
   .service-url {
     font-size: var(--text-xs);
   }
-  
+
   .quality-badge {
     align-self: flex-start;
     padding: var(--space-1) var(--space-2);
     font-size: var(--text-xs);
   }
-  
+
   .metric-sections {
     gap: var(--space-3);
   }
-  
+
   .metric-section {
     padding-bottom: var(--space-3);
   }
-  
+
   .section-title {
     font-size: var(--text-sm);
     margin-bottom: var(--space-2);
     padding-bottom: var(--space-1);
   }
-  
+
   .metric-row {
     padding: var(--space-2) 0;
   }
-  
+
   .metric-name {
     font-size: var(--text-xs);
   }
-  
+
   .metric-value {
     font-size: var(--text-xs);
   }
-  
+
   .metric-value.primary {
     font-size: var(--text-sm);
   }
-  
+
   .quality-description {
     font-size: var(--text-xs);
   }
-  
+
   .performance-tips {
     font-size: var(--text-xs);
   }
@@ -587,7 +609,8 @@
   background: #fed7d7;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  font-family:
+    'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
   font-size: var(--text-sm);
 }
 
@@ -596,7 +619,7 @@
     padding: var(--space-8) var(--space-3);
     margin: var(--space-3);
   }
-  
+
   .config-error h3 {
     font-size: var(--text-xl);
   }
@@ -666,7 +689,8 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   line-height: 1.4;
-  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  font-family:
+    'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
   opacity: 0.8;
   white-space: nowrap;
   overflow: hidden;
@@ -697,7 +721,8 @@
 .status-code {
   font-size: var(--text-sm);
   font-weight: 600;
-  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  font-family:
+    'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
 }
 
 .bar-wrapper {
@@ -727,7 +752,8 @@
   font-weight: 600;
   font-size: var(--text-sm);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  font-family:
+    'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
 }
 
 .error-indicator {
@@ -738,7 +764,8 @@
   color: var(--color-danger);
   font-size: var(--text-sm);
   font-weight: 500;
-  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  font-family:
+    'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
 }
 
 /* 响应式设计 */
@@ -746,49 +773,102 @@
   .latency-chart {
     padding: var(--space-3);
   }
-  
+
   .chart-bar-container {
     padding: var(--space-3) 0;
   }
-  
+
   .chart-bar-container:hover {
     padding-left: var(--space-2);
     padding-right: var(--space-2);
     margin-left: calc(-1 * var(--space-2));
     margin-right: calc(-1 * var(--space-2));
   }
-  
+
   .service-header {
     gap: var(--space-1);
   }
-  
+
   .service-name-row {
     gap: var(--space-2);
   }
-  
+
   .service-name {
     font-size: var(--text-base);
   }
-  
+
   .service-url {
     font-size: var(--text-xs);
   }
-  
+
   .status-info {
     align-items: center;
   }
-  
+
   .bar-wrapper {
-    height: 28px;
+    height: 24px; /* 从28px减少到24px */
   }
-  
+
   .quality-badge-small {
     min-width: 28px;
     height: 18px;
     font-size: 10px;
   }
-  
+
   .status-code {
     font-size: var(--text-xs);
   }
-} 
+}
+
+/* 更小屏幕的进一步优化 */
+@media (max-width: 480px) {
+  .latency-chart {
+    padding: var(--space-2);
+  }
+
+  .chart-bar-container {
+    padding: var(--space-2) 0; /* 进一步减少垂直间距 */
+    gap: var(--space-1);
+  }
+
+  .service-header {
+    margin-bottom: var(--space-1); /* 减少底部边距 */
+  }
+
+  .service-name-row {
+    gap: var(--space-2);
+  }
+
+  .service-name {
+    font-size: var(--text-sm); /* 稍微减小字体 */
+  }
+
+  .service-url {
+    font-size: 11px; /* 进一步减小URL字体 */
+    margin-top: 2px;
+  }
+
+  .bar-wrapper {
+    height: 20px; /* 在小屏幕上进一步减少到20px */
+  }
+
+  .bar-value {
+    font-size: var(--text-xs); /* 减小柱状条内的数值字体 */
+    padding-right: var(--space-2);
+  }
+
+  .quality-badge-small {
+    min-width: 24px;
+    height: 16px;
+    font-size: 9px;
+  }
+
+  .status-code {
+    font-size: 11px;
+  }
+
+  .error-indicator {
+    font-size: var(--text-xs);
+    right: var(--space-2);
+  }
+}

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'preact/hooks';
+import { useState, useCallback } from 'preact/hooks';
 import { ServiceConfig, IPInfo, TestService } from '../types/index.js';
 
 export function useAppConfig() {
@@ -11,14 +11,14 @@ export function useAppConfig() {
     try {
       // 尝试多个可能的路径
       const possiblePaths = [
-        '/config/services.json',  // Vite开发服务器路径
+        '/config/services.json', // Vite开发服务器路径
         './config/services.json', // 相对路径
-        '/public/config/services.json' // 备用路径
+        '/public/config/services.json', // 备用路径
       ];
-      
+
       let response: Response | null = null;
       let lastError: Error | null = null;
-      
+
       for (const path of possiblePaths) {
         try {
           console.log(`🔍 尝试加载配置文件: ${path}`);
@@ -27,7 +27,9 @@ export function useAppConfig() {
             console.log(`✅ 成功加载配置文件: ${path}`);
             break;
           } else {
-            console.log(`❌ 配置文件不存在或无法访问: ${path} (${response.status})`);
+            console.log(
+              `❌ 配置文件不存在或无法访问: ${path} (${response.status})`
+            );
           }
         } catch (error) {
           console.log(`❌ 配置文件加载失败: ${path}`, error);
@@ -35,27 +37,31 @@ export function useAppConfig() {
           continue;
         }
       }
-      
+
       if (!response || !response.ok) {
-        throw new Error(`无法从任何路径加载配置文件。最后错误: ${lastError?.message || 'Unknown error'}`);
+        throw new Error(
+          `无法从任何路径加载配置文件。最后错误: ${lastError?.message || 'Unknown error'}`
+        );
       }
-      
-      const loadedConfig = await response.json() as ServiceConfig;
-      
+
+      const loadedConfig = (await response.json()) as ServiceConfig;
+
       // 验证配置文件格式
       if (!loadedConfig.services || !Array.isArray(loadedConfig.services)) {
         throw new Error('配置文件格式错误：缺少 services 数组');
       }
-      
+
       if (loadedConfig.services.length === 0) {
         throw new Error('配置文件错误：services 数组为空');
       }
-      
-      console.log(`✅ 配置文件加载成功，包含 ${loadedConfig.services.length} 个服务`);
+
+      console.log(
+        `✅ 配置文件加载成功，包含 ${loadedConfig.services.length} 个服务`
+      );
       setConfig(loadedConfig);
       setServices(loadedConfig.services);
       setConfigError(null);
-      
+
       return loadedConfig;
     } catch (error: any) {
       console.error('❌ 配置文件加载失败:', error);
@@ -65,19 +71,22 @@ export function useAppConfig() {
     }
   }, []);
 
-  const fetchUserInfo = useCallback(async (loadedConfig?: ServiceConfig) => {
-    try {
-      const configToUse = loadedConfig || config;
-      const url = configToUse?.ipApiConfig?.url || 'https://ipapi.co/json/';
-      const response = await fetch(url);
-      const data: IPInfo = await response.json();
-      
-      setIpAddress(data.ip || 'Unable to get');
-    } catch (error) {
-      console.error('Failed to fetch IP info:', error);
-      setIpAddress('Failed');
-    }
-  }, [config]);
+  const fetchUserInfo = useCallback(
+    async (loadedConfig?: ServiceConfig) => {
+      try {
+        const configToUse = loadedConfig || config;
+        const url = configToUse?.ipApiConfig?.url || 'https://ipapi.co/json/';
+        const response = await fetch(url);
+        const data: IPInfo = await response.json();
+
+        setIpAddress(data.ip || 'Unable to get');
+      } catch (error) {
+        console.error('Failed to fetch IP info:', error);
+        setIpAddress('Failed');
+      }
+    },
+    [config]
+  );
 
   const initializeApp = useCallback(async () => {
     const loadedConfig = await loadConfig();
@@ -92,6 +101,6 @@ export function useAppConfig() {
     config,
     configError,
     ipAddress,
-    initializeApp
+    initializeApp,
   };
-} 
+}

@@ -1,9 +1,12 @@
 import { useState } from 'preact/hooks';
 import { TestService, TestResult, PerformanceDetails } from '../types/index.js';
 
-export function getNetworkQuality(responseTime: number, performance?: PerformanceDetails): { level: string, color: string, description: string } {
+export function getNetworkQuality(
+  responseTime: number,
+  performance?: PerformanceDetails
+): { level: string; color: string; description: string } {
   const totalTime = performance?.totalTime || responseTime;
-  
+
   if (totalTime < 100) {
     return { level: '优', color: '#28a745', description: '网络连接质量极佳' };
   } else if (totalTime < 300) {
@@ -17,8 +20,13 @@ export function getNetworkQuality(responseTime: number, performance?: Performanc
   }
 }
 
-export function useCopyResults(testResults: Map<string, TestResult>, services: TestService[]) {
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copying' | 'success' | 'error'>('idle');
+export function useCopyResults(
+  testResults: Map<string, TestResult>,
+  services: TestService[]
+) {
+  const [copyStatus, setCopyStatus] = useState<
+    'idle' | 'copying' | 'success' | 'error'
+  >('idle');
 
   const generateCopyText = (): string => {
     const timestamp = new Date().toLocaleString('zh-CN');
@@ -29,10 +37,13 @@ export function useCopyResults(testResults: Map<string, TestResult>, services: T
       const service = services.find(s => s.id === serviceId);
       if (!service) return;
 
-      const quality = getNetworkQuality(result.responseTime, result.performance);
+      const quality = getNetworkQuality(
+        result.responseTime,
+        result.performance
+      );
       const totalTime = result.performance?.totalTime || result.responseTime;
 
-      text += `时延:${totalTime}ms, 质量:${quality.level}，状态码:${result.statusCode} |【${service.name}】\n`; 
+      text += `时延:${totalTime}ms, 质量:${quality.level}，状态码:${result.statusCode} |【${service.name}】\n`;
     });
 
     return text;
@@ -40,10 +51,10 @@ export function useCopyResults(testResults: Map<string, TestResult>, services: T
 
   const copyResults = async () => {
     setCopyStatus('copying');
-    
+
     try {
       const textToCopy = generateCopyText();
-      
+
       // 使用现代 Clipboard API
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(textToCopy);
@@ -60,9 +71,9 @@ export function useCopyResults(testResults: Map<string, TestResult>, services: T
         document.execCommand('copy');
         textArea.remove();
       }
-      
+
       setCopyStatus('success');
-      
+
       // 3秒后重置状态
       setTimeout(() => setCopyStatus('idle'), 3000);
     } catch (error) {
@@ -75,6 +86,6 @@ export function useCopyResults(testResults: Map<string, TestResult>, services: T
   return {
     copyStatus,
     copyResults,
-    canCopy: testResults.size > 0
+    canCopy: testResults.size > 0,
   };
-} 
+}

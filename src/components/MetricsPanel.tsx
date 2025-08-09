@@ -1,5 +1,4 @@
-import { h, Fragment } from 'preact';
-import { TestResult, TestService, PerformanceDetails } from '../types';
+import { TestResult, TestService } from '../types';
 import { getNetworkQuality } from '../utils/useCopyResults';
 
 interface MetricsPanelProps {
@@ -18,10 +17,13 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
     .map(([serviceId, result]) => {
       const service = services.find(s => s.id === serviceId);
       if (!service) return null;
-      
-      const quality = getNetworkQuality(result.responseTime, result.performance);
+
+      const quality = getNetworkQuality(
+        result.responseTime,
+        result.performance
+      );
       const responseTime = result.performance?.totalTime || result.responseTime;
-      
+
       return {
         name: service.name,
         url: service.url,
@@ -29,7 +31,7 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
         quality,
         success: result.success,
         error: result.error,
-        statusCode: result.statusCode
+        statusCode: result.statusCode,
       };
     })
     .filter((item): item is NonNullable<typeof item> => item !== null)
@@ -40,43 +42,44 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
   return (
     <div class="metrics-panel">
       <div class="latency-chart">
-        {chartData.map((data, index) => (
+        {chartData.map(data => (
           <div key={data.name} class="chart-bar-container">
             <div class="service-header">
               <div class="service-info">
                 <div class="service-name-row">
                   <div class="service-name">{data.name}</div>
                   <div class="status-info">
-                  {data.statusCode && (
-                      <div class="status-code" style={`color: ${data.success ? '#28a745' : '#dc3545'}`}>
+                    {data.statusCode && (
+                      <div
+                        class="status-code"
+                        style={`color: ${data.success ? '#28a745' : '#dc3545'}`}
+                      >
                         rcode:{data.statusCode}
                       </div>
                     )}
-                    <div class="quality-badge-small" style={`background: ${data.quality.color}`}>
+                    <div
+                      class="quality-badge-small"
+                      style={`background: ${data.quality.color}`}
+                    >
                       {data.quality.level}
                     </div>
-                    
                   </div>
                 </div>
                 <div class="service-url">{data.url}</div>
               </div>
             </div>
             <div class="bar-wrapper">
-              <div 
+              <div
                 class="latency-bar"
                 style={`
                   width: ${(data.responseTime / maxTime) * 100}%;
                   background-color: ${data.success ? data.quality.color : '#dc3545'};
                 `}
               >
-                <span class="bar-value">
-                  {data.responseTime}ms
-                </span>
+                <span class="bar-value">{data.responseTime}ms</span>
               </div>
               {!data.success && (
-                <span class="error-indicator">
-                  {data.error || '失败'}
-                </span>
+                <span class="error-indicator">{data.error || '失败'}</span>
               )}
             </div>
           </div>
@@ -84,4 +87,4 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
       </div>
     </div>
   );
-} 
+}

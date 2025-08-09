@@ -1,4 +1,4 @@
-import { h, Fragment } from 'preact';
+import { Fragment } from 'preact';
 
 interface CopyButtonProps {
   copyStatus: 'idle' | 'copying' | 'success' | 'error';
@@ -7,7 +7,12 @@ interface CopyButtonProps {
   compact?: boolean;
 }
 
-export function CopyButton({ copyStatus, onCopy, disabled = false, compact = false }: CopyButtonProps) {
+export function CopyButton({
+  copyStatus,
+  onCopy,
+  disabled = false,
+  compact = false,
+}: CopyButtonProps) {
   const getButtonContent = () => {
     switch (copyStatus) {
       case 'idle':
@@ -45,22 +50,22 @@ export function CopyButton({ copyStatus, onCopy, disabled = false, compact = fal
 
   const getClassName = () => {
     let className = 'copy-button mobile-optimized';
-    
+
     if (copyStatus === 'success') {
       className += ' success';
     } else if (copyStatus === 'error') {
       className += ' error';
     }
-    
+
     if (compact) {
       className += ' compact';
     }
-    
+
     return className;
   };
 
   return (
-    <button 
+    <button
       class={getClassName()}
       onClick={onCopy}
       disabled={disabled || copyStatus === 'copying'}
@@ -68,4 +73,4 @@ export function CopyButton({ copyStatus, onCopy, disabled = false, compact = fal
       {getButtonContent()}
     </button>
   );
-} 
+}

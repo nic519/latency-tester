@@ -15,11 +15,11 @@ export interface ServiceConfig {
 
 // 简化的性能详情接口 - 只保留实际使用的字段
 export interface PerformanceDetails {
-  totalTime: number;         // 总响应时间（主要指标）
-  dnsLookup?: number;        // DNS解析时间
-  tcpConnect?: number;       // TCP连接时间
-  tlsHandshake?: number;     // TLS握手时间
-  firstByteTime?: number;    // 首字节时间 (TTFB)
+  totalTime: number; // 总响应时间（主要指标）
+  dnsLookup?: number; // DNS解析时间
+  tcpConnect?: number; // TCP连接时间
+  tlsHandshake?: number; // TLS握手时间
+  firstByteTime?: number; // 首字节时间 (TTFB)
 }
 
 export interface TestResult {
@@ -39,4 +39,4 @@ export interface IPInfo {
 }
 
 export type TestStatus = 'testing' | 'success' | 'error';
-export type OverallStatus = 'running' | 'finished'; 
+export type OverallStatus = 'running' | 'finished';

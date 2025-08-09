@@ -5,13 +5,13 @@
       "url": "https://www.baidu.com/favicon.ico",
       "id": "baidu",
       "timeout": 15000
-    }, 
+    },
     {
       "name": "阿里云CDN",
       "url": "https://img.alicdn.com/tfs/TB1Ly5oS3HqK1RjSZFPXXcwapXa-238-54.png",
       "id": "alibaba-cdn",
       "timeout": 15000
-    }, 
+    },
     {
       "name": "知乎",
       "url": "https://static.zhihu.com/heifetz/favicon.ico",
@@ -40,4 +40,4 @@
   "ipApiConfig": {
     "url": "https://ipapi.co/json/"
   }
-} 
+}

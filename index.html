@@ -1,130 +1,145 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-
-<head>
+  <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
     <title>时延测试 - Network Connection Test</title>
-    
+
     <style>
-        /* 保留必要的动画和特殊效果 */
-        @keyframes statusPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+      /* 保留必要的动画和特殊效果 */
+      @keyframes statusPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* 加载状态 */
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        backdrop-filter: blur(4px);
+      }
+
+      .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid #e9ecef;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      /* 确保移动端触摸优化 */
+      @media (max-width: 768px) {
+        * {
+          -webkit-tap-highlight-color: transparent;
+          touch-action: manipulation;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        button,
+        .copy-button,
+        .metric-card {
+          touch-action: manipulation;
         }
-        
-        /* 加载状态 */
-        .loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(255, 255, 255, 0.9);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-            backdrop-filter: blur(4px);
+      }
+
+      /* 高对比度支持 */
+      @media (prefers-contrast: high) {
+        :root {
+          --color-border: #000000;
+          --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+          --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
         }
-        
-        .loading-spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid #e9ecef;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
+      }
+
+      /* 减少动画支持 */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
         }
-        
-        /* 确保移动端触摸优化 */
-        @media (max-width: 768px) {
-            * {
-                -webkit-tap-highlight-color: transparent;
-                touch-action: manipulation;
-            }
-            
-            button, 
-            .copy-button,
-            .metric-card {
-                touch-action: manipulation;
-            }
+
+        .status-running {
+          animation: none;
         }
-        
-        /* 高对比度支持 */
-        @media (prefers-contrast: high) {
-            :root {
-                --color-border: #000000;
-                --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-                --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
-            }
-        }
-        
-        /* 减少动画支持 */
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
-            }
-            
-            .status-running {
-                animation: none;
-            }
-        }
+      }
     </style>
-</head>
+  </head>
 
-<body>
+  <body>
     <div id="app">
-        <!-- 加载状态 -->
-        <div class="loading-overlay" id="loading">
-            <div class="loading-spinner"></div>
-        </div>
+      <!-- 加载状态 -->
+      <div class="loading-overlay" id="loading">
+        <div class="loading-spinner"></div>
+      </div>
     </div>
 
     <script type="module" src="/src/main.tsx"></script>
-    
-    <script>
-        // 隐藏加载状态
-        window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => {
-                const loading = document.getElementById('loading');
-                if (loading) {
-                    loading.style.opacity = '0';
-                    setTimeout(() => {
-                        loading.remove();
-                    }, 300);
-                }
-            }, 500);
-        });
-        
-        // 性能监控
-        if ('performance' in window) {
-            window.addEventListener('load', () => {
-                setTimeout(() => {
-                    const perfData = performance.getEntriesByType('navigation')[0];
-                    if (perfData) {
-                        console.log('📊 页面性能指标:', {
-                            '页面加载时间': Math.round(perfData.loadEventEnd - perfData.fetchStart) + 'ms',
-                            'DOM解析时间': Math.round(perfData.domContentLoadedEventEnd - perfData.domContentLoadedEventStart) + 'ms',
-                            '资源加载时间': Math.round(perfData.loadEventEnd - perfData.domContentLoadedEventEnd) + 'ms'
-                        });
-                    }
-                }, 100);
-            });
-        }
-    </script>
-</body>
 
+    <script>
+      // 隐藏加载状态
+      window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+          const loading = document.getElementById('loading');
+          if (loading) {
+            loading.style.opacity = '0';
+            setTimeout(() => {
+              loading.remove();
+            }, 300);
+          }
+        }, 500);
+      });
+
+      // 性能监控
+      if ('performance' in window) {
+        window.addEventListener('load', () => {
+          setTimeout(() => {
+            const perfData = performance.getEntriesByType('navigation')[0];
+            if (perfData) {
+              console.log('📊 页面性能指标:', {
+                页面加载时间:
+                  Math.round(perfData.loadEventEnd - perfData.fetchStart) +
+                  'ms',
+                DOM解析时间:
+                  Math.round(
+                    perfData.domContentLoadedEventEnd -
+                      perfData.domContentLoadedEventStart
+                  ) + 'ms',
+                资源加载时间:
+                  Math.round(
+                    perfData.loadEventEnd - perfData.domContentLoadedEventEnd
+                  ) + 'ms',
+              });
+            }
+          }, 100);
+        });
+      }
+    </script>
+  </body>
 </html>
