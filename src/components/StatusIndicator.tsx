@@ -7,32 +7,41 @@ interface StatusIndicatorProps {
 }
 
 export function StatusIndicator({ status, completedTests = 0, totalTests = 0 }: StatusIndicatorProps) {
-  let statusClass = 'status-indicator ';
-  let statusText = '';
-  let showSpinner = false;
+  const getStatusConfig = () => {
+    switch (status) {
+      case 'running':
+        return {
+          className: 'status-indicator status-running',
+          text: `Testing (${completedTests}/${totalTests})`,
+          showSpinner: true
+        };
+      case 'finished':
+        return {
+          className: 'status-indicator status-finished',
+          text: 'Complete',
+          showSpinner: false
+        };
+      case 'error':
+        return {
+          className: 'status-indicator status-error',
+          text: 'Error',
+          showSpinner: false
+        };
+      default:
+        return {
+          className: 'status-indicator',
+          text: '',
+          showSpinner: false
+        };
+    }
+  };
 
-  switch (status) {
-    case 'running':
-      statusClass += 'status-running';
-      statusText = `Testing (${completedTests}/${totalTests})`;
-      showSpinner = true;
-      break;
-    case 'finished':
-      statusClass += 'status-finished';
-      statusText = 'Complete';
-      showSpinner = false;
-      break;
-    case 'error':
-      statusClass += 'status-error';
-      statusText = 'Error';
-      showSpinner = false;
-      break;
-  }
+  const { className, text, showSpinner } = getStatusConfig();
 
   return (
-    <div class={statusClass}>
+    <div class={className}>
       {showSpinner && <div class="spinner"></div>}
-      <span>{statusText}</span>
+      <span>{text}</span>
     </div>
   );
 } 

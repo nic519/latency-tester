@@ -6,864 +6,84 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
     
-    <title>Network Connection Test</title>
+    <title>时延测试 - Network Connection Test</title>
+    
+    <!-- 引入新的样式系统 -->
+    <link rel="stylesheet" href="/src/styles/global.css">
+    <link rel="stylesheet" href="/src/styles/components.css">
+    
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-            background: #ffffff;
-            min-height: 100vh;
-            padding: 0;
-            margin: 0;
-            color: #2c3e50;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: #ffffff;
-            min-height: 100vh;
-        }
-
-        /* 桌面端边距 */
-        @media (min-width: 769px) {
-            body {
-                padding: 20px;
-            }
-            
-            .container {
-                border-radius: 12px;
-                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-                overflow: hidden;
-            }
-        }
-
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 24px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            gap: 16px;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-
-
-        .header-content {
-            text-align: left;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .header h1 {
-            font-size: 2.2em;
-            font-weight: 300;
-            margin-bottom: 4px;
-            letter-spacing: -0.02em;
-        }
-
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-            font-weight: 300;
-        }
-
-
-
-        .status-indicator {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 24px;
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 0.9em;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            flex-shrink: 0;
-        }
-
-        .status-running {
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            color: white;
-            animation: statusPulse 2s infinite;
-        }
-
-        .status-finished {
-            background: transparent;
-            color: rgba(255, 255, 255, 0.9);
-            border: none;
-            font-weight: 400;
-            text-transform: none;
-            letter-spacing: 0.02em;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-size: 0.85em;
-            position: relative;
-        }
-
-        .status-finished::before {
-            content: '✓';
-            margin-right: 6px;
-            color: #00b894;
-            font-weight: bold;
-        }
-
-        .status-error {
-            background: linear-gradient(135deg, #e17055, #d63031);
-            color: white;
-        }
-
+        /* 保留必要的动画和特殊效果 */
         @keyframes statusPulse {
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.05); }
-        }
-
-        .spinner {
-            width: 20px;
-            height: 20px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-top: 2px solid white;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
         }
 
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-
-
         
-        .instruction {
-            background: #f8f9fa;
-            padding: 12px 20px;
-            text-align: center;
-            color: #6c757d;
-            font-size: 0.9em;
-            border-bottom: 1px solid #e9ecef;
-        }
-
-        .tests-section {
-            padding: 0;
-        }
-
-        .tests-grid {
-            display: block;
-        }
-
-        .test-item {
-            background: white;
-            padding: 16px 20px;
-            border-bottom: 1px solid #f0f0f0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: background-color 0.2s ease;
-        }
-
-        .test-item:hover {
-            background-color: #f8f9fa;
-        }
-
-        .test-left {
+        /* 加载状态 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
             display: flex;
             align-items: center;
-        }
-
-        .test-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .service-name {
-            font-size: 1.1em;
-            font-weight: 600;
-            color: #2c3e50;
-        }
-
-        .test-status {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.85em;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-
-        .test-status.testing {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .test-status.success {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .test-status.error {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .result-text {
-            font-size: 0.9em;
-            color: #6c757d;
-            text-align: right;
-            min-width: 100px;
-        }
-
-        .result-main {
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 2px;
-        }
-
-
-
-                .dns-section {
-            padding: 20px;
-            background: #f8f9fa;
-            border-top: 1px solid #e9ecef;
-        }
-
-        .dns-title {
-            font-size: 1.2em;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 12px;
-        }
-
-        .dns-content {
-            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
-            font-size: 0.8em;
-            line-height: 1.3;
-            color: #495057;
-            white-space: pre-wrap;
-            overflow-wrap: break-word;
-        }
-
-        .config-error {
-            padding: 40px 20px;
-            text-align: center;
-            background: #fff5f5;
-            border: 2px solid #fed7d7;
-            border-radius: 8px;
-            margin: 20px;
-            color: #742a2a;
-        }
-
-        .config-error h3 {
-            font-size: 1.5em;
-            margin-bottom: 16px;
-            color: #c53030;
-        }
-
-        .config-error p {
-            margin-bottom: 16px;
-            line-height: 1.6;
-        }
-
-        .config-error ul {
-            text-align: left;
-            max-width: 500px;
-            margin: 0 auto 16px auto;
-            padding-left: 20px;
-        }
-
-        .config-error li {
-            margin-bottom: 8px;
-            line-height: 1.5;
-        }
-
-        .config-error code {
-            background: #fed7d7;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
-            font-size: 0.9em;
-        }
-
-        /* 新增指标面板样式 */
-        .metrics-panel {
-            padding: 20px;
-            background: #f8f9fa;
-            border-top: 1px solid #e9ecef;
-            border-bottom: 1px solid #e9ecef;
-        }
-
-        .metrics-header {
-            margin-bottom: 24px;
-            text-align: center;
-        }
-
-        .metrics-header h2 {
-            font-size: 1.5em;
-            font-weight: 600;
-            color: #2c3e50;
-            margin: 0 0 8px 0;
-        }
-
-        .metrics-description {
-            color: #6c757d;
-            font-size: 0.9em;
-            line-height: 1.4;
-            margin: 0;
-        }
-
-        /* 复制按钮相关样式 */
-
-        .copy-results-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 24px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            font-size: 0.95em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
-            text-transform: none;
-            letter-spacing: 0.02em;
-            min-width: 160px;
             justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(4px);
         }
-
-        .copy-results-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e9ecef;
+            border-top: 3px solid var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
         }
-
-        .copy-results-btn:active:not(:disabled) {
-            transform: translateY(0);
-            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-        }
-
-        .copy-results-btn:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .copy-results-btn.success {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            box-shadow: 0 2px 10px rgba(40, 167, 69, 0.3);
-        }
-
-        .copy-results-btn.error {
-            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
-            box-shadow: 0 2px 10px rgba(220, 53, 69, 0.3);
-        }
-
-        .copy-icon {
-            font-size: 1.1em;
-            display: inline-block;
-        }
-
-        /* 紧凑模式样式 */
-        .copy-results-btn.compact {
-            min-width: 100px;
-            padding: 8px 16px;
-            font-size: 0.85em;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .copy-results-btn.compact:hover:not(:disabled) {
-            background: rgba(255, 255, 255, 0.25);
-            transform: translateY(-1px);
-        }
-
-        .copy-results-btn.compact.success {
-            background: rgba(40, 167, 69, 0.8);
-            border-color: rgba(40, 167, 69, 0.3);
-        }
-
-        .copy-results-btn.compact.error {
-            background: rgba(220, 53, 69, 0.8);
-            border-color: rgba(220, 53, 69, 0.3);
-        }
-
-        /* 移动端优化 */
+        
+        /* 确保移动端触摸优化 */
         @media (max-width: 768px) {
-            .metrics-header-content {
-                gap: 12px;
+            * {
+                -webkit-tap-highlight-color: transparent;
+                touch-action: manipulation;
             }
             
-            .copy-results-btn {
-                padding: 14px 28px;
-                font-size: 1em;
-                min-width: 180px;
-                border-radius: 30px;
-                box-shadow: 0 3px 12px rgba(102, 126, 234, 0.3);
-            }
-
-            .copy-results-btn:hover:not(:disabled) {
-                transform: translateY(-1px);
-                box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
-            }
-
-            /* 增强点击区域 */
-            .copy-results-btn {
+            button, 
+            .copy-button,
+            .metric-card {
                 touch-action: manipulation;
             }
         }
-
-        /* 超小屏幕优化 */
-        @media (max-width: 480px) {
-            .copy-results-btn {
-                width: 100%;
-                max-width: 280px;
-                padding: 16px 32px;
-                font-size: 1.05em;
+        
+        /* 高对比度支持 */
+        @media (prefers-contrast: high) {
+            :root {
+                --color-border: #000000;
+                --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+                --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
             }
         }
-
-        .breakdown-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 16px;
-        }
-
-        .service-name-large {
-            font-size: 1.1em;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 4px;
-        }
-
-        .quality-indicator {
-            padding: 4px 12px;
-            border-radius: 12px;
-            color: white;
-            font-size: 0.8em;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .metrics-section {
-            margin-bottom: 20px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #f1f3f4;
-        }
-
-        .metrics-section:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-        }
-
-        /* 在多列布局时优化section间距 */
-        @media (min-width: 768px) {
-            .metrics-section {
-                margin-bottom: 16px;
-                padding-bottom: 12px;
+        
+        /* 减少动画支持 */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
             }
-        }
-
-        .section-title {
-            font-size: 1em;
-            font-weight: 600;
-            color: #495057;
-            margin: 0 0 12px 0;
-            padding-bottom: 6px;
-            border-bottom: 2px solid #e9ecef;
-        }
-
-        .quality-description {
-            font-size: 0.9em;
-            font-weight: 500;
-            margin-bottom: 8px;
-        }
-
-        .performance-tips {
-            font-size: 0.85em;
-            color: #6c757d;
-            line-height: 1.4;
-        }
-
-        .tip {
-            margin-bottom: 4px;
-        }
-
-        .metric-value.primary {
-            font-size: 1.1em;
-            font-weight: 700;
-            color: #2c3e50;
-        }
-
-        .metric-value.unavailable {
-            color: #6c757d;
-            font-style: italic;
-            font-size: 0.85em;
-        }
-
-        .breakdown-url {
-            display: block;
-            font-size: 0.8em;
-            color: #6c757d;
-            font-weight: 400;
-            margin-top: 4px;
-            word-break: break-all;
-        }
-
-        .breakdown-metrics-grid {
-            margin-top: 12px;
-        }
-
-        .metric-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px solid #f1f3f4;
-        }
-
-        .metric-row:last-child {
-            border-bottom: none;
-        }
-
-        .metric-name {
-            font-size: 0.9em;
-            color: #495057;
-            font-weight: 500;
-        }
-
-        .metric-value {
-            font-size: 0.9em;
-            font-weight: 600;
-            color: #2c3e50;
-            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
-        }
-
-        .metric-value.success {
-            color: #28a745;
-        }
-
-        .metric-value.error {
-            color: #dc3545;
-        }
-
-        .breakdown-grid {
-            display: grid;
-            gap: 16px;
-            grid-template-columns: 1fr; /* 手机端：1列 */
-        }
-
-        /* 平板端：2列 */
-        @media (min-width: 768px) {
-            .breakdown-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 20px;
-            }
-        }
-
-        /* 桌面端：3列 */
-        @media (min-width: 1200px) {
-            .breakdown-grid {
-                grid-template-columns: repeat(3, 1fr);
-                gap: 24px;
-            }
-        }
-
-        .breakdown-item {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-            border: 1px solid #e9ecef;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            height: fit-content; /* 确保每个卡片高度自适应 */
-        }
-
-        .breakdown-item:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        }
-
-        /* 在多列布局时优化间距 */
-        @media (min-width: 768px) {
-            .breakdown-item {
-                padding: 24px;
-            }
-        }
-
-        .breakdown-service {
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 8px;
-        }
-
-        .breakdown-details {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
- 
-
-
-                /* 中等屏幕优化 */
-        @media (max-width: 1024px) {
-            .header {
-                padding: 20px 16px;
-            }
-
-            .header h1 {
-                font-size: 2em;
-            }
-
-            .instruction {
-                padding: 10px 16px;
-                font-size: 0.85em;
-            }
-
-            .test-item {
-                padding: 16px;
-            }
-
-            .dns-section {
-                padding: 16px;
-            }
- 
-        }
-
-        /* 移动端适配 */
-        @media (max-width: 768px) {
-            .header {
-                padding: 16px;
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: flex-start;
-                gap: 12px;
-            }
-
-            .header h1 {
-                font-size: 1.6em;
-                margin-bottom: 2px;
-            }
-
-            .header p {
-                font-size: 0.85em;
-            }
-
-            .status-indicator {
-                padding: 6px 12px;
-                font-size: 0.75em;
-                margin-top: 4px;
-            }
-
-            .test-item {
-                padding: 14px 16px;
-            }
-
-            .service-name {
-                font-size: 0.95em;
-            }
-
-            .test-status {
-                font-size: 0.75em;
-                padding: 4px 8px;
-            }
-
-            .result-text {
-                font-size: 0.8em;
-                min-width: 80px;
-            }
-
-            .result-main {
-                font-size: 0.8em;
-            }
-
-
-
-            .dns-section {
-                padding: 16px;
-            }
-
-            .dns-title {
-                font-size: 1.1em;
-                margin-bottom: 10px;
-            }
-
-            .dns-content {
-                font-size: 0.75em;
-                line-height: 1.2;
-            }
-
-            .instruction {
-                padding: 10px 16px;
-                font-size: 0.85em;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .header {
-                padding: 12px;
-                gap: 8px;
-            }
-
-            .header h1 {
-                font-size: 1.4em;
-                margin-bottom: 2px;
-            }
-
-            .header p {
-                font-size: 0.8em;
-            }
-
-            .status-indicator {
-                padding: 4px 10px;
-                font-size: 0.7em;
-                margin-top: 2px;
-            }
-
-            .test-item {
-                padding: 12px;
-            }
-
-            .service-name {
-                font-size: 0.9em;
-            }
-
-            .test-status {
-                font-size: 0.7em;
-                padding: 3px 6px;
-            }
-
-            .result-text {
-                font-size: 0.75em;
-                min-width: 70px;
-            }
-
-            .result-main {
-                font-size: 0.75em;
-            }
-
-
-
-            .dns-section {
-                padding: 12px;
-            }
-
-            .dns-title {
-                font-size: 1em;
-                margin-bottom: 8px;
-            }
-
-            .dns-content {
-                font-size: 0.7em;
-                line-height: 1.2;
-            }
-
-            .instruction {
-                padding: 8px 12px;
-                font-size: 0.8em;
-            }
-
-            /* 移动端指标面板优化 */
-            .metrics-panel {
-                padding: 16px 12px;
-            }
-
-            .metrics-header {
-                margin-bottom: 20px;
-            }
-
-            .metrics-header h2 {
-                font-size: 1.2em;
-            }
-
-            .metrics-description {
-                font-size: 0.8em;
-            }
-
-            .breakdown-item {
-                padding: 12px;
-            }
-
-            .breakdown-header {
-                flex-direction: column;
-                gap: 8px;
-                align-items: stretch;
-            }
-
-            .service-name-large {
-                font-size: 0.95em;
-                margin-bottom: 2px;
-            }
-
-            .breakdown-service {
-                font-size: 0.9em;
-                margin-bottom: 6px;
-            }
-
-            .breakdown-url {
-                font-size: 0.75em;
-            }
-
-            .quality-indicator {
-                align-self: flex-start;
-                padding: 3px 8px;
-                font-size: 0.7em;
-            }
-
-            .metrics-section {
-                margin-bottom: 16px;
-                padding-bottom: 12px;
-            }
-
-            .section-title {
-                font-size: 0.9em;
-                margin-bottom: 8px;
-                padding-bottom: 4px;
-            }
-
-            .metric-row {
-                padding: 6px 0;
-            }
-
-            .metric-name {
-                font-size: 0.8em;
-            }
-
-            .metric-value {
-                font-size: 0.8em;
-            }
-
-            .metric-value.primary {
-                font-size: 0.9em;
-            }
-
-            .quality-description {
-                font-size: 0.8em;
-            }
-
-            .performance-tips {
-                font-size: 0.75em;
+            
+            .status-running {
+                animation: none;
             }
         }
     </style>
@@ -871,10 +91,44 @@
 
 <body>
     <div id="app">
-        <!-- Preact应用将挂载在这里 -->
+        <!-- 加载状态 -->
+        <div class="loading-overlay" id="loading">
+            <div class="loading-spinner"></div>
+        </div>
     </div>
 
     <script type="module" src="/src/main.tsx"></script>
+    
+    <script>
+        // 隐藏加载状态
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const loading = document.getElementById('loading');
+                if (loading) {
+                    loading.style.opacity = '0';
+                    setTimeout(() => {
+                        loading.remove();
+                    }, 300);
+                }
+            }, 500);
+        });
+        
+        // 性能监控
+        if ('performance' in window) {
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    const perfData = performance.getEntriesByType('navigation')[0];
+                    if (perfData) {
+                        console.log('📊 页面性能指标:', {
+                            '页面加载时间': Math.round(perfData.loadEventEnd - perfData.fetchStart) + 'ms',
+                            'DOM解析时间': Math.round(perfData.domContentLoadedEventEnd - perfData.domContentLoadedEventStart) + 'ms',
+                            '资源加载时间': Math.round(perfData.loadEventEnd - perfData.domContentLoadedEventEnd) + 'ms'
+                        });
+                    }
+                }, 100);
+            });
+        }
+    </script>
 </body>
 
 </html>

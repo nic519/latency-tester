@@ -9,6 +9,35 @@ export const TIMING_RATIOS = {
   DOWNLOAD: 0.10,   // 10%
 } as const;
 
+// 移动端检测
+export function isMobile(): boolean {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
+// Performance API 可用性检测
+export function isPerformanceAPIAvailable(): boolean {
+  return typeof performance !== 'undefined' && 
+         typeof performance.getEntriesByType === 'function' &&
+         performance.getEntriesByType('resource').length >= 0;
+}
+
+// 移动端友好的性能检测
+export function isMobilePerformanceLimited(): boolean {
+  if (!isMobile()) return false;
+  
+  // 检查是否是低端设备
+  const memory = (navigator as any).deviceMemory;
+  if (memory && memory < 4) return true; // 内存小于4GB认为是低端设备
+  
+  // 检查连接类型
+  const connection = (navigator as any).connection;
+  if (connection && (connection.effectiveType === 'slow-2g' || connection.effectiveType === '2g')) {
+    return true;
+  }
+  
+  return false;
+}
+
 // URL解析工具
 export interface ParsedUrl {
   hostname: string;

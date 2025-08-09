@@ -4,7 +4,7 @@ interface CopyButtonProps {
   copyStatus: 'idle' | 'copying' | 'success' | 'error';
   onCopy: () => void;
   disabled?: boolean;
-  compact?: boolean; // 紧凑模式，用于header
+  compact?: boolean;
 }
 
 export function CopyButton({ copyStatus, onCopy, disabled = false, compact = false }: CopyButtonProps) {
@@ -43,9 +43,25 @@ export function CopyButton({ copyStatus, onCopy, disabled = false, compact = fal
     }
   };
 
+  const getClassName = () => {
+    let className = 'copy-button mobile-optimized';
+    
+    if (copyStatus === 'success') {
+      className += ' success';
+    } else if (copyStatus === 'error') {
+      className += ' error';
+    }
+    
+    if (compact) {
+      className += ' compact';
+    }
+    
+    return className;
+  };
+
   return (
     <button 
-      class={`copy-results-btn ${copyStatus} ${compact ? 'compact' : ''}`}
+      class={getClassName()}
       onClick={onCopy}
       disabled={disabled || copyStatus === 'copying'}
     >
