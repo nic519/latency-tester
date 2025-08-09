@@ -339,10 +339,15 @@ export function App() {
     <div class="container">
       <div class="header">
         <div class="header-content">
-          <h1>Connection Test</h1>
+          <h1>时延测试</h1>
           <p>IP: {ipAddress}</p>
         </div>
         <div class="header-actions">
+        <StatusIndicator 
+            status={overallStatus} 
+            completedTests={completedTests}
+            totalTests={totalTests}
+          /> 
           {canCopy && (
             <CopyButton 
               copyStatus={copyStatus}
@@ -350,11 +355,7 @@ export function App() {
               compact={true}
             />
           )} 
-          <StatusIndicator 
-            status={overallStatus} 
-            completedTests={completedTests}
-            totalTests={totalTests}
-          /> 
+         
         </div>
       </div> 
 

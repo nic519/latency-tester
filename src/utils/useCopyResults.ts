@@ -32,8 +32,7 @@ export function useCopyResults(testResults: Map<string, TestResult>, services: T
       const quality = getNetworkQuality(result.responseTime, result.performance);
       const totalTime = result.performance?.totalTime || result.responseTime;
 
-      text += `【${service.name}】\n`;
-      text += `URL: ${service.url}\n`;
+      text += `【${service.name}】\n`; 
       text += `总响应时间: ${totalTime}ms\n`;
       text += `网络质量: ${quality.level} (${quality.description})\n`;
       text += `连接状态: ${result.success ? '成功' : (result.error || '失败')}\n`;
@@ -61,17 +60,6 @@ export function useCopyResults(testResults: Map<string, TestResult>, services: T
 
       text += `\n`;
     });
-
-    // 添加总结信息
-    const totalServices = testResults.size;
-    const successfulServices = Array.from(testResults.values()).filter(r => r.success).length;
-    const avgResponseTime = Array.from(testResults.values())
-      .reduce((sum, r) => sum + (r.performance?.totalTime || r.responseTime), 0) / totalServices;
-
-    text += `测试总结:\n`;
-    text += `总服务数: ${totalServices}\n`;
-    text += `成功连接: ${successfulServices}/${totalServices}\n`;
-    text += `平均响应时间: ${Math.round(avgResponseTime)}ms\n`;
 
     return text;
   };
