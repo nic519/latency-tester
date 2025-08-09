@@ -1,0 +1,40 @@
+{
+  "services": [
+    {
+      "name": "AWS CloudFront",
+      "url": "https://d1.awsstatic.com/favicon.ico",
+      "id": "aws-cloudfront",
+      "timeout": 20000
+    },
+    {
+      "name": "Cloudflare CDN",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js",
+      "id": "cloudflare-cdn",
+      "timeout": 20000
+    },
+    {
+      "name": "Google Fonts",
+      "url": "https://fonts.googleapis.com/css?family=Roboto",
+      "id": "google-fonts",
+      "timeout": 15000
+    },
+    {
+      "name": "Microsoft CDN",
+      "url": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft-logo",
+      "id": "microsoft-cdn",
+      "timeout": 20000
+    },
+    {
+      "name": "jsDelivr CDN",
+      "url": "https://cdn.jsdelivr.net/npm/vue@2",
+      "id": "jsdelivr-cdn",
+      "timeout": 15000
+    }
+  ],
+  "dnsConfig": {
+    "url": "https://dns.google/resolve?name=cdn.jsdelivr.net&type=A"
+  },
+  "ipApiConfig": {
+    "url": "https://ipapi.co/json/"
+  }
+} 

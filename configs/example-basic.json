@@ -1,0 +1,28 @@
+{
+  "services": [
+    {
+      "name": "Google DNS",
+      "url": "https://dns.google/resolve?name=google.com&type=A",
+      "id": "google-dns",
+      "timeout": 10000
+    },
+    {
+      "name": "Cloudflare DNS",
+      "url": "https://cloudflare-dns.com/dns-query?name=cloudflare.com&type=A",
+      "id": "cloudflare-dns", 
+      "timeout": 10000
+    },
+    {
+      "name": "GitHub API",
+      "url": "https://api.github.com/zen",
+      "id": "github-api",
+      "timeout": 15000
+    }
+  ],
+  "dnsConfig": {
+    "url": "https://dns.google/resolve?name=example.com&type=A"
+  },
+  "ipApiConfig": {
+    "url": "https://ipapi.co/json/"
+  }
+} 

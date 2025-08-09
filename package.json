@@ -1,0 +1,28 @@
+{
+  "name": "latency-tester",
+  "version": "1.0.0",
+  "description": "Network latency testing tool built with TypeScript",
+  "main": "dist/main.js",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "build:custom": "node build.js --config",
+    "dev": "tsc --watch",
+    "clean": "node scripts/clean.js",
+    "serve": "node scripts/serve.js",
+    "start": "npm run build && npm run serve"
+  },
+  "keywords": [
+    "network",
+    "latency",
+    "testing",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  },
+  "dependencies": {}
+} 
