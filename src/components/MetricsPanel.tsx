@@ -44,18 +44,21 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
           <div key={data.name} class="chart-bar-container">
             <div class="service-header">
               <div class="service-info">
-                <div class="service-name">{data.name}</div>
-                <div class="service-url">{data.url}</div>
-              </div>
-              <div class="status-info">
-                <div class="quality-badge-small" style={`background: ${data.quality.color}`}>
-                  {data.quality.level}
-                </div>
-                {data.statusCode && (
-                  <div class="status-code" style={`color: ${data.success ? '#28a745' : '#dc3545'}`}>
-                    {data.statusCode}
+                <div class="service-name-row">
+                  <div class="service-name">{data.name}</div>
+                  <div class="status-info">
+                  {data.statusCode && (
+                      <div class="status-code" style={`color: ${data.success ? '#28a745' : '#dc3545'}`}>
+                        rcode:{data.statusCode}
+                      </div>
+                    )}
+                    <div class="quality-badge-small" style={`background: ${data.quality.color}`}>
+                      {data.quality.level}
+                    </div>
+                    
                   </div>
-                )}
+                </div>
+                <div class="service-url">{data.url}</div>
               </div>
             </div>
             <div class="bar-wrapper">

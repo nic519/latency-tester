@@ -636,9 +636,8 @@
 
 .service-header {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-1);
   margin-bottom: var(--space-2);
 }
 
@@ -647,21 +646,31 @@
   min-width: 0;
 }
 
+.service-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .service-name {
   font-weight: 600;
   color: var(--color-text-primary);
   font-size: var(--text-base);
   line-height: 1.4;
-  margin-bottom: var(--space-1);
+  flex: 1;
+  min-width: 0;
 }
 
 .service-url {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   line-height: 1.4;
-  word-break: break-all;
   font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
   opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .status-info {
@@ -750,8 +759,10 @@
   }
   
   .service-header {
-    flex-direction: column;
-    align-items: stretch;
+    gap: var(--space-1);
+  }
+  
+  .service-name-row {
     gap: var(--space-2);
   }
   
@@ -764,7 +775,6 @@
   }
   
   .status-info {
-    justify-content: space-between;
     align-items: center;
   }
   
