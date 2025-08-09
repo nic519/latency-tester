@@ -31,9 +31,6 @@
       "timeout": 15000
     }
   ],
-  "dnsConfig": {
-    "url": "https://dns.google/resolve?name=cdn.jsdelivr.net&type=A"
-  },
   "ipApiConfig": {
     "url": "https://ipapi.co/json/"
   }

@@ -288,14 +288,94 @@
         }
 
         .metrics-header {
-            margin-bottom: 20px;
+            margin-bottom: 24px;
+            text-align: center;
         }
 
         .metrics-header h2 {
-            font-size: 1.4em;
+            font-size: 1.5em;
             font-weight: 600;
             color: #2c3e50;
+            margin: 0 0 8px 0;
+        }
+
+        .metrics-description {
+            color: #6c757d;
+            font-size: 0.9em;
+            line-height: 1.4;
             margin: 0;
+        }
+
+        .breakdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .service-name-large {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .quality-indicator {
+            padding: 4px 12px;
+            border-radius: 12px;
+            color: white;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metrics-section {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f1f3f4;
+        }
+
+        .metrics-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1em;
+            font-weight: 600;
+            color: #495057;
+            margin: 0 0 12px 0;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .quality-description {
+            font-size: 0.9em;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .performance-tips {
+            font-size: 0.85em;
+            color: #6c757d;
+            line-height: 1.4;
+        }
+
+        .tip {
+            margin-bottom: 4px;
+        }
+
+        .metric-value.primary {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .metric-value.unavailable {
+            color: #6c757d;
+            font-style: italic;
+            font-size: 0.85em;
         }
 
         .breakdown-url {
@@ -535,12 +615,31 @@
                 padding: 16px 12px;
             }
 
+            .metrics-header {
+                margin-bottom: 20px;
+            }
+
             .metrics-header h2 {
                 font-size: 1.2em;
             }
 
+            .metrics-description {
+                font-size: 0.8em;
+            }
+
             .breakdown-item {
                 padding: 12px;
+            }
+
+            .breakdown-header {
+                flex-direction: column;
+                gap: 8px;
+                align-items: stretch;
+            }
+
+            .service-name-large {
+                font-size: 0.95em;
+                margin-bottom: 2px;
             }
 
             .breakdown-service {
@@ -550,6 +649,23 @@
 
             .breakdown-url {
                 font-size: 0.75em;
+            }
+
+            .quality-indicator {
+                align-self: flex-start;
+                padding: 3px 8px;
+                font-size: 0.7em;
+            }
+
+            .metrics-section {
+                margin-bottom: 16px;
+                padding-bottom: 12px;
+            }
+
+            .section-title {
+                font-size: 0.9em;
+                margin-bottom: 8px;
+                padding-bottom: 4px;
             }
 
             .metric-row {
@@ -562,6 +678,18 @@
 
             .metric-value {
                 font-size: 0.8em;
+            }
+
+            .metric-value.primary {
+                font-size: 0.9em;
+            }
+
+            .quality-description {
+                font-size: 0.8em;
+            }
+
+            .performance-tips {
+                font-size: 0.75em;
             }
         }
     </style>
