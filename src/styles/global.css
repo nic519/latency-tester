@@ -127,14 +127,15 @@ body {
 /* 桌面端容器样式 */
 @media (min-width: 769px) {
   body {
-    padding: var(--space-5);
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: var(--space-6);
+    background: #f8fafc;
   }
   
   .container {
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xl);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 20px 40px rgba(0, 0, 0, 0.08);
     overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.05);
   }
 }
 

@@ -23,7 +23,7 @@ export function useCopyResults(testResults: Map<string, TestResult>, services: T
   const generateCopyText = (): string => {
     const timestamp = new Date().toLocaleString('zh-CN');
     let text = `网络连接测试结果 - ${timestamp}\n`;
-    text += `${'='.repeat(50)}\n\n`;
+    text += `${'='.repeat(20)}\n\n`;
 
     Array.from(testResults.entries()).forEach(([serviceId, result]) => {
       const service = services.find(s => s.id === serviceId);
@@ -32,33 +32,7 @@ export function useCopyResults(testResults: Map<string, TestResult>, services: T
       const quality = getNetworkQuality(result.responseTime, result.performance);
       const totalTime = result.performance?.totalTime || result.responseTime;
 
-      text += `【${service.name}】\n`; 
-      text += `总响应时间: ${totalTime}ms\n`;
-      text += `网络质量: ${quality.level}\n`;
-      text += `连接状态: ${result.success ? '成功' : (result.error || '失败')}\n`;
-      
-      if (result.statusCode) {
-        text += `HTTP状态码: ${result.statusCode}\n`;
-      }
-
-      // 添加详细时序信息（如果可用）
-      if (result.performance) {
-        const perf = result.performance;
-        if (perf.dnsLookup !== undefined) {
-          text += `DNS解析: ${perf.dnsLookup === 0 ? '使用缓存' : `${perf.dnsLookup}ms`}\n`;
-        }
-        if (perf.tcpConnect !== undefined) {
-          text += `TCP连接: ${perf.tcpConnect === 0 ? '复用连接' : `${perf.tcpConnect}ms`}\n`;
-        }
-        if (perf.tlsHandshake !== undefined && service.url.startsWith('https://')) {
-          text += `TLS握手: ${perf.tlsHandshake === 0 ? '复用会话' : `${perf.tlsHandshake}ms`}\n`;
-        }
-        if (perf.firstByteTime !== undefined) {
-          text += `首字节时间: ${perf.firstByteTime}ms\n`;
-        }
-      }
-
-      text += `\n`;
+      text += `时延:${totalTime}ms, 质量:${quality.level}，状态码:${result.statusCode} |【${service.name}】\n`; 
     });
 
     return text;

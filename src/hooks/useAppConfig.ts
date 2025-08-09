@@ -1,13 +1,11 @@
 import { useState, useCallback, useEffect } from 'preact/hooks';
 import { ServiceConfig, IPInfo, TestService } from '../types/index.js';
-import { isMobile } from '../utils/performance.js';
 
 export function useAppConfig() {
   const [services, setServices] = useState<TestService[]>([]);
   const [config, setConfig] = useState<ServiceConfig | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
   const [ipAddress, setIpAddress] = useState('Loading...');
-  const [deviceInfo, setDeviceInfo] = useState<string>('');
 
   const loadConfig = useCallback(async (): Promise<ServiceConfig | null> => {
     try {
@@ -81,43 +79,19 @@ export function useAppConfig() {
     }
   }, [config]);
 
-  const getDeviceInfo = useCallback(() => {
-    const isMobileDevice = isMobile();
-    const connection = (navigator as any).connection;
-    const memory = (navigator as any).deviceMemory;
-    
-    let info = isMobileDevice ? '📱 移动端' : '💻 桌面端';
-    if (memory) info += ` | 内存: ${memory}GB`;
-    if (connection) {
-      info += ` | 网络: ${connection.effectiveType || connection.type || 'Unknown'}`;
-    }
-    
-    return info;
-  }, []);
-
   const initializeApp = useCallback(async () => {
-    // 设置设备信息
-    setDeviceInfo(getDeviceInfo());
-    
-    // 加载配置
     const loadedConfig = await loadConfig();
     if (loadedConfig) {
-      // 获取用户信息
       await fetchUserInfo(loadedConfig);
-      return loadedConfig;
     }
-    return null;
-  }, [loadConfig, fetchUserInfo, getDeviceInfo]);
+    return loadedConfig;
+  }, [loadConfig, fetchUserInfo]);
 
   return {
     services,
     config,
     configError,
     ipAddress,
-    deviceInfo,
-    loadConfig,
-    fetchUserInfo,
-    initializeApp,
-    setServices
+    initializeApp
   };
 } 

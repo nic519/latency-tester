@@ -2,9 +2,7 @@ import { useState, useCallback, useEffect } from 'preact/hooks';
 import { TestService, ServiceConfig, TestResult, IPInfo, PerformanceDetails } from '../types/index.js';
 import { 
   parseUrl, 
-  isMobile,
-  isPerformanceAPIAvailable,
-  isMobilePerformanceLimited
+  isMobile
 } from '../utils/performance.js';
 
 export function useNetworkTest() {
@@ -35,64 +33,11 @@ export function useNetworkTest() {
     return headers;
   }, []);
 
-  const getPerformanceDetails = useCallback(async (url: string, startTime: number, fetchStartTime: number): Promise<PerformanceDetails> => {
-    console.log('🚀 获取性能数据:', { url });
-    
-    // 计算真实的网络请求时间
-    const realNetworkTime = Date.now() - startTime;
-    const details: PerformanceDetails = {
-      totalTime: realNetworkTime
+  // 简化的性能数据获取 - 只返回基本的响应时间
+  const getPerformanceDetails = useCallback((responseTime: number): PerformanceDetails => {
+    return {
+      totalTime: responseTime
     };
-
-    // 移动端兼容性检查
-    const isMobileDevice = isMobile();
-    const isPerformanceAvailable = isPerformanceAPIAvailable();
-    const isMobileLimited = isMobilePerformanceLimited();
-    
-    console.log('🔍 环境检测:', {
-      isMobile: isMobileDevice,
-      performanceAPI: isPerformanceAvailable,
-      isLimited: isMobileLimited
-    });
-
-    // 如果是移动端且性能受限，只返回基本时间
-    if (isMobileDevice && (isMobileLimited || !isPerformanceAvailable)) {
-      console.log('📱 移动端性能受限，仅返回响应时间');
-      return details;
-    }
-
-    if (!isPerformanceAvailable) {
-      console.log('❌ Performance API 不可用，仅返回响应时间');
-      return details;
-    }
-
-    // 尝试从Performance API获取更精确的总时间
-    try {
-      await new Promise(resolve => setTimeout(resolve, isMobileDevice ? 300 : 100));
-
-      const resourceEntries = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-      const targetUrl = parseUrl(url);
-      
-      // 简化的匹配逻辑
-      const matchingEntry = resourceEntries.find(entry => {
-        const entryTime = entry.fetchStart || entry.startTime;
-        const timeMatch = Math.abs(entryTime - fetchStartTime) < 5000;
-        const hostMatch = entry.name.includes(targetUrl.hostname);
-        return timeMatch && hostMatch;
-      });
-      
-      if (matchingEntry && matchingEntry.duration > 0) {
-        details.totalTime = Math.round(matchingEntry.duration);
-        console.log('🕒 使用Performance API精确时间:', details.totalTime, 'ms');
-      } else {
-        console.log('🕒 使用计算时间:', details.totalTime, 'ms');
-      }
-      
-    } catch (error) {
-      console.warn('❌ Performance API处理出错，使用计算时间:', error);
-    }
-
-    return details;
   }, []);
 
   // 监听测试完成状态
@@ -107,7 +52,7 @@ export function useNetworkTest() {
   const testService = useCallback(async (service: TestService): Promise<TestResult> => {
     const startTime = Date.now();
     const isMobileDevice = isMobile();
-    console.log(`🚀 开始测试 ${service.name}，开始时间: ${startTime}，移动端: ${isMobileDevice}`);
+    console.log(`🚀 开始测试 ${service.name}，移动端: ${isMobileDevice}`);
     
     const controller = new AbortController();
     // 移动端延长超时时间
@@ -119,49 +64,33 @@ export function useNetworkTest() {
 
     try {
       const testUrl = `${service.url}${service.url.includes('?') ? '&' : '?'}t=${Date.now()}&r=${Math.random()}`;
-      const headers = service.headers ? parseHeaders(service.headers) : {};
       
-      // 使用no-cors模式的请求配置
-      let fetchOptions: RequestInit = {
+      // 统一使用 no-cors 模式，简化配置
+      const fetchOptions: RequestInit = {
         signal: controller.signal,
         cache: 'no-store',
-        headers: {}, // no-cors模式下不能使用自定义headers
-        mode: 'no-cors', // 统一使用no-cors模式，避免CORS限制
+        headers: {},
+        mode: 'no-cors',
         credentials: 'omit',
       };
       
-      // 统一使用no-cors模式
-      let useNoCorsMode = true;
-      
-      const fetchStartTime = Date.now(); // 记录实际的fetch开始时间
-      console.log(`📡 开始fetch ${service.name}，fetch时间: ${fetchStartTime}，配置:`, {
-        timeout: adjustedTimeout,
-        mode: fetchOptions.mode,
-        mobile: isMobileDevice,
-        url: testUrl.substring(0, 50) + '...'
-      });
-
+      console.log(`📡 开始请求 ${service.name}`);
       const response = await fetch(testUrl, fetchOptions);
-
       const responseTime = Date.now() - startTime;
-      console.log(`⏱️ ${service.name} 响应时间: ${responseTime}ms${useNoCorsMode ? ' (no-cors模式)' : ''}`);
       
-      const performanceDetails = await getPerformanceDetails(testUrl, startTime, fetchStartTime);
-      console.log(`📊 ${service.name} 性能详情总时间: ${performanceDetails.totalTime}ms`);
+      console.log(`⏱️ ${service.name} 响应时间: ${responseTime}ms`);
+      
+      const performanceDetails = getPerformanceDetails(responseTime);
 
-      // no-cors模式下无法获取状态码，认为请求成功
-      const isSuccess = useNoCorsMode ? true : response.ok;
-      const statusCode = useNoCorsMode ? 200 : response.status;
-      
+      // no-cors 模式下认为请求成功
       const result: TestResult = {
-        success: isSuccess,
+        success: true,
         responseTime,
         performance: performanceDetails,
-        statusCode: statusCode,
-        error: isSuccess ? undefined : `HTTP ${statusCode}${useNoCorsMode ? ' (no-cors)' : ''}`
+        statusCode: 200
       };
 
-      // 直接更新状态，不依赖外部函数
+      // 更新状态
       setTestResults(prevResults => {
         const newResults = new Map(prevResults);
         newResults.set(service.id, result);
@@ -186,20 +115,14 @@ export function useNetworkTest() {
           errorMessage += ' (移动端)';
         }
       } else if (error?.name === 'TypeError' && error.message.includes('Failed to fetch')) {
-        // 网络错误，可能是CORS或网络连接问题
         errorMessage = `Network Error ${responseTime}ms`;
         if (isMobileDevice) {
-          errorMessage += ' (可能是移动网络或CORS限制)';
-        }
-      } else if (error?.name === 'TypeError' && error.message.includes('NetworkError')) {
-        errorMessage = `Network Error ${responseTime}ms`;
-        if (isMobileDevice) {
-          errorMessage += ' (移动网络不稳定)';
+          errorMessage += ' (可能是移动网络限制)';
         }
       } else {
         errorMessage = `Failed ${responseTime}ms`;
         if (isMobileDevice) {
-          errorMessage += ` (${error.message || error.name || 'Unknown'})`;
+          errorMessage += ` (${error.message || 'Unknown'})`;
         }
       }
 
@@ -209,7 +132,7 @@ export function useNetworkTest() {
         error: errorMessage
       };
 
-      // 直接更新状态，不依赖外部函数
+      // 更新状态
       setTestResults(prevResults => {
         const newResults = new Map(prevResults);
         newResults.set(service.id, result);
@@ -224,7 +147,7 @@ export function useNetworkTest() {
     } finally {
       clearTimeout(timeoutId);
     }
-  }, []); // 移除所有依赖，避免循环
+  }, [getPerformanceDetails]);
 
   const startAllTests = useCallback(async (services: TestService[]) => {
     // 重置状态
@@ -235,7 +158,7 @@ export function useNetworkTest() {
     
     const promises = services.map(service => testService(service));
     await Promise.all(promises);
-  }, []); // 移除testService依赖，避免循环
+  }, [testService]);
 
   return {
     testResults,

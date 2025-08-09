@@ -24,6 +24,7 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
       
       return {
         name: service.name,
+        url: service.url,
         responseTime,
         quality,
         success: result.success,
@@ -38,12 +39,14 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
 
   return (
     <div class="metrics-panel">
-      
       <div class="latency-chart">
         {chartData.map((data, index) => (
           <div key={data.name} class="chart-bar-container">
-            <div class="service-info">
-              <div class="service-name">{data.name}</div>
+            <div class="service-header">
+              <div class="service-info">
+                <div class="service-name">{data.name}</div>
+                <div class="service-url">{data.url}</div>
+              </div>
               <div class="status-info">
                 <div class="quality-badge-small" style={`background: ${data.quality.color}`}>
                   {data.quality.level}
@@ -73,7 +76,6 @@ export function MetricsPanel({ testResults, services }: MetricsPanelProps) {
                 </span>
               )}
             </div>
-            <div class="service-url">{services.find(s => s.name === data.name)?.url}</div>
           </div>
         ))}
       </div>

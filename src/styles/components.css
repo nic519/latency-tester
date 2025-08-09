@@ -276,11 +276,11 @@
   }
 }
 
-/* Metrics Panel 组件 */
+/* Metrics Panel 组件 - 现代简约设计 */
 .metrics-panel {
-  padding: var(--space-5);
-  background: var(--color-bg-secondary);
-  border-top: 1px solid var(--color-border);
+  padding: 0;
+  background: transparent;
+  border: none;
 }
 
 .metrics-header {
@@ -602,104 +602,78 @@
   }
 }
 
-/* 延迟柱状图样式 */
+/* 延迟柱状图样式 - 现代简约设计 */
 .latency-chart {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  gap: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-primary);
 }
 
 .chart-bar-container {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-2);
-  background: var(--color-bg-primary);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border-light);
   transition: all 0.2s ease;
-  min-height: 48px;
+  position: relative;
+}
+
+.chart-bar-container:last-child {
+  border-bottom: none;
 }
 
 .chart-bar-container:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
+  background: rgba(102, 126, 234, 0.02);
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+  margin-left: calc(-1 * var(--space-3));
+  margin-right: calc(-1 * var(--space-3));
+  border-radius: var(--radius-md);
+}
+
+.service-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .service-info {
-  min-width: 100px;
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex: 1;
+  min-width: 0;
 }
 
 .service-name {
   font-weight: 600;
   color: var(--color-text-primary);
-  font-size: var(--text-sm);
-  line-height: 1.2;
-  flex: 1;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  margin-bottom: var(--space-1);
 }
 
 .service-url {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
-  line-height: 1.2;
+  line-height: 1.4;
   word-break: break-all;
-  display: none; /* 桌面端隐藏，手机端显示 */
-}
-
-.bar-wrapper {
-  flex: 1;
-  position: relative;
-  height: 24px;
-  background: var(--color-bg-tertiary);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-
-.latency-bar {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: var(--space-2);
-  border-radius: var(--radius-sm);
-  transition: width 0.8s ease-out;
-  position: relative;
-  min-width: 50px;
-}
-
-.bar-value {
-  color: white;
-  font-weight: 600;
-  font-size: var(--text-xs);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-.error-indicator {
-  position: absolute;
-  right: var(--space-2);
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--color-danger);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  opacity: 0.8;
 }
 
 .status-info {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-2);
   flex-shrink: 0;
 }
 
 .quality-badge-small {
-  min-width: 28px;
-  height: 20px;
+  min-width: 32px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -707,69 +681,100 @@
   color: white;
   font-size: var(--text-xs);
   font-weight: 600;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  letter-spacing: 0.5px;
 }
 
 .status-code {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 600;
-  line-height: 1;
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+}
+
+.bar-wrapper {
+  flex: 1;
+  position: relative;
+  height: 32px;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--color-border-light);
+}
+
+.latency-bar {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--space-3);
+  border-radius: calc(var(--radius-sm) - 1px);
+  transition: width 0.8s ease-out;
+  position: relative;
+  min-width: 60px;
+}
+
+.bar-value {
+  color: white;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+}
+
+.error-indicator {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
   .latency-chart {
-    gap: var(--space-1);
-    padding: var(--space-2);
+    padding: var(--space-3);
   }
   
   .chart-bar-container {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-1);
-    padding: var(--space-2);
-    min-height: auto;
+    padding: var(--space-3) 0;
   }
   
-  .service-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-width: auto;
+  .chart-bar-container:hover {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+    margin-left: calc(-1 * var(--space-2));
+    margin-right: calc(-1 * var(--space-2));
+  }
+  
+  .service-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
   }
   
   .service-name {
-    font-size: var(--text-sm);
-    flex: 1;
-  }
-  
-  .bar-wrapper {
-    height: 20px;
-    width: 100%;
+    font-size: var(--text-base);
   }
   
   .service-url {
     font-size: var(--text-xs);
-    color: var(--color-text-muted);
-    margin-top: var(--space-1);
-    word-break: break-all;
-    max-width: none;
-    overflow: visible;
-    text-overflow: unset;
-    white-space: normal;
-    display: block; /* 手机端显示 */
   }
   
   .status-info {
-    flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-top: var(--space-1);
+  }
+  
+  .bar-wrapper {
+    height: 28px;
   }
   
   .quality-badge-small {
-    min-width: 24px;
-    height: 16px;
+    min-width: 28px;
+    height: 18px;
     font-size: 10px;
   }
   

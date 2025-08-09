@@ -1,43 +1,32 @@
 import { h } from 'preact';
 import { useEffect } from 'preact/hooks';
-import { StatusIndicator } from './StatusIndicator.js';
-import { MetricsPanel } from './MetricsPanel.js';
-import { CopyButton } from './CopyButton.js';
-import { useCopyResults } from '../utils/useCopyResults.js';
-import { useNetworkTest } from '../hooks/useNetworkTest.js';
-import { useAppConfig } from '../hooks/useAppConfig.js';
+import { useAppConfig } from '../hooks/useAppConfig';
+import { useNetworkTest } from '../hooks/useNetworkTest';
+import { useCopyResults } from '../utils/useCopyResults';
+import { MetricsPanel } from './MetricsPanel';
+import { StatusIndicator } from './StatusIndicator';
+import { CopyButton } from './CopyButton';
 
-// 错误状态组件
+// 错误组件
 function ConfigError({ error }: { error: string }) {
   return (
-    <div class="container">
-      <div class="app-header">
-        <div class="header-content">
-          <h1 class="header-title">Network Connection Test</h1>
-          <p class="header-subtitle">配置加载失败</p>
-        </div>
-        <StatusIndicator status="error" />
-      </div>
-      
-      <div class="config-error">
-        <h3>配置文件加载失败</h3>
-        <p>无法加载 services.json 配置文件，请检查：</p>
-        <ul>
-          <li>配置文件是否存在：<code>src/config/services.json</code></li>
-          <li>配置文件格式是否正确</li>
-          <li>网络连接是否正常</li>
-        </ul>
-        <p>请修复配置文件后刷新页面重试。</p>
-        <p>错误详情：{error}</p>
-      </div>
+    <div class="config-error">
+      <h3>配置加载失败</h3>
+      <p>{error}</p>
+      <p>请检查以下事项：</p>
+      <ul>
+        <li>配置文件是否存在于 <code>public/config/services.json</code></li>
+        <li>配置文件格式是否正确</li>
+        <li>是否包含有效的服务列表</li>
+        <li>网络连接是否正常</li>
+      </ul>
     </div>
   );
 }
 
-// 主应用头部组件
+// Header组件接口
 interface AppHeaderProps {
   ipAddress: string;
-  deviceInfo: string;
   overallStatus: 'running' | 'finished' | 'error';
   completedTests: number;
   totalTests: number;
@@ -46,9 +35,9 @@ interface AppHeaderProps {
   onCopy: () => void;
 }
 
+// Header组件
 function AppHeader({ 
   ipAddress, 
-  deviceInfo, 
   overallStatus, 
   completedTests, 
   totalTests, 
@@ -57,29 +46,24 @@ function AppHeader({
   onCopy 
 }: AppHeaderProps) {
   return (
-    <div class="app-header">
+    <header class="app-header">
       <div class="header-content">
-        <h1 class="header-title">时延测试</h1>
-        <p class="header-subtitle">IP: {ipAddress}</p>
-        {deviceInfo && (
-          <p class="header-device-info">{deviceInfo}</p>
-        )}
+        <h1 class="header-title">网络延迟测试</h1>
+        <p class="header-subtitle">
+          当前IP: {ipAddress} | 测试进度: {completedTests}/{totalTests}
+        </p>
       </div>
+      
       <div class="header-actions">
-        <StatusIndicator 
-          status={overallStatus} 
-          completedTests={completedTests}
-          totalTests={totalTests}
-        /> 
-        {canCopy && (
-          <CopyButton 
-            copyStatus={copyStatus}
-            onCopy={onCopy}
-            compact={true}
-          />
-        )} 
+        <StatusIndicator status={overallStatus} />
+        <CopyButton 
+          copyStatus={copyStatus}
+          onCopy={onCopy}
+          disabled={!canCopy}
+          compact={true}
+        />
       </div>
-    </div>
+    </header>
   );
 }
 
@@ -90,7 +74,6 @@ export function App() {
     services, 
     configError, 
     ipAddress, 
-    deviceInfo, 
     initializeApp 
   } = useAppConfig();
 
@@ -114,7 +97,7 @@ export function App() {
     };
     
     init();
-  }, []); // 移除依赖，只在组件挂载时执行一次
+  }, []);
 
   // 错误状态处理
   if (configError) {
@@ -126,7 +109,6 @@ export function App() {
     <div class="container">
       <AppHeader 
         ipAddress={ipAddress}
-        deviceInfo={deviceInfo}
         overallStatus={overallStatus}
         completedTests={completedTests}
         totalTests={totalTests}
