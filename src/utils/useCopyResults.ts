@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { TestService, TestResult, PerformanceDetails } from '../types/index.js';
 
-function getNetworkQuality(responseTime: number, performance?: PerformanceDetails): { level: string, color: string, description: string } {
+export function getNetworkQuality(responseTime: number, performance?: PerformanceDetails): { level: string, color: string, description: string } {
   const totalTime = performance?.totalTime || responseTime;
   
   if (totalTime < 100) {
@@ -34,7 +34,7 @@ export function useCopyResults(testResults: Map<string, TestResult>, services: T
 
       text += `【${service.name}】\n`; 
       text += `总响应时间: ${totalTime}ms\n`;
-      text += `网络质量: ${quality.level} (${quality.description})\n`;
+      text += `网络质量: ${quality.level}\n`;
       text += `连接状态: ${result.success ? '成功' : (result.error || '失败')}\n`;
       
       if (result.statusCode) {

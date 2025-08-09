@@ -2,11 +2,11 @@ import { PerformanceDetails, TestResult } from '../types/index.js';
 
 // 时间比例常量
 export const TIMING_RATIOS = {
-  DNS: 0.08,        // 8%
-  TCP: 0.12,        // 12%
-  TLS: 0.15,        // 15% (仅HTTPS)
-  WAITING: 0.45,    // 45%
-  DOWNLOAD: 0.10,   // 10%
+  DNS: 0.10,        // 10% - DNS解析
+  TCP: 0.08,        // 8%  - TCP连接
+  TLS: 0.20,        // 20% - TLS握手 (仅HTTPS)
+  WAITING: 0.35,    // 35% - 服务器处理等待时间
+  DOWNLOAD: 0.15,   // 15% - 内容下载
 } as const;
 
 // 移动端检测
@@ -56,46 +56,39 @@ export function parseUrl(url: string): ParsedUrl {
   };
 }
 
-// 时间计算工具
-export function calculateTimingSum(performance: PerformanceDetails): number {
-  return (performance.redirectTime || 0) + 
-         (performance.dnsLookup || 0) + 
-         (performance.tcpConnect || 0) + 
-         (performance.tlsHandshake || 0) + 
-         (performance.waitingTime || 0) + 
-         (performance.contentDownload || 0);
-}
-
-export function getTotalTime(result: TestResult): number {
-  return result.performance?.totalTime || result.responseTime;
-}
-
-export function validateTimingLogic(performance: PerformanceDetails, totalTime: number): {
-  isValid: boolean;
-  stepsTotal: number;
-  tolerance: number;
-} {
-  const stepsTotal = calculateTimingSum(performance);
-  const tolerance = totalTime * 1.1; // 允许10%的误差
-  
-  return {
-    isValid: stepsTotal <= tolerance,
-    stepsTotal,
-    tolerance
-  };
-}
-
-// 性能数据生成工具
+// 性能数据生成工具 (已废弃 - 不再生成估算数据)
+// 保留此函数以防未来需要，但当前版本中不使用
 export function generateTimingEstimate(totalTime: number, isHttps: boolean): Partial<PerformanceDetails> {
-  const baseTime = totalTime * (1 - TIMING_RATIOS.DOWNLOAD);
+  // 为了确保各步骤时间之和不超过总时间，我们需要更精确的分配
+  // 移除随机数，使用固定比例确保时间一致性
   
-  const dnsTime = Math.max(1, Math.round(baseTime * TIMING_RATIOS.DNS + Math.random() * 10));
-  const tcpTime = Math.max(1, Math.round(baseTime * TIMING_RATIOS.TCP + Math.random() * 15));
-  const tlsTime = isHttps ? Math.max(1, Math.round(baseTime * TIMING_RATIOS.TLS + Math.random() * 20)) : undefined;
-  const waitingTime = Math.max(1, Math.round(baseTime * TIMING_RATIOS.WAITING + Math.random() * 25));
+  // 计算各阶段的基准时间（串行阶段）
+  const serialTime = totalTime * 0.9; // 90%用于串行阶段，10%作为缓冲
   
+  // 计算各个串行阶段的时间
+  const dnsTime = Math.max(1, Math.round(serialTime * TIMING_RATIOS.DNS));
+  const tcpTime = Math.max(1, Math.round(serialTime * TIMING_RATIOS.TCP));
+  const tlsTime = isHttps ? Math.max(1, Math.round(serialTime * TIMING_RATIOS.TLS)) : undefined;
+  const waitingTime = Math.max(1, Math.round(serialTime * TIMING_RATIOS.WAITING));
+  
+  // 计算已使用的时间
   const usedTime = dnsTime + tcpTime + (tlsTime || 0) + waitingTime;
+  
+  // 剩余时间分配给下载阶段，确保不会超过总时间
   const downloadTime = Math.max(1, totalTime - usedTime);
+  
+  // 添加调试日志以验证时间分配
+  const calculatedTotal = dnsTime + tcpTime + (tlsTime || 0) + waitingTime + downloadTime;
+  console.log('🔧 修正后的时间估算:', {
+    总时间: totalTime,
+    DNS: dnsTime,
+    TCP: tcpTime,
+    TLS: tlsTime,
+    等待: waitingTime,
+    下载: downloadTime,
+    计算总和: calculatedTotal,
+    是否匹配: calculatedTotal <= totalTime
+  });
   
   return {
     dnsLookup: dnsTime,
@@ -108,107 +101,4 @@ export function generateTimingEstimate(totalTime: number, isHttps: boolean): Par
     encodedBodySize: Math.floor((Math.random() * 8000 + 2000) * 0.85),
     decodedBodySize: Math.floor((Math.random() * 8000 + 2000) * 1.1),
   };
-}
-
-// Performance API条目匹配工具
-export function findMatchingPerformanceEntry(
-  resourceEntries: PerformanceResourceTiming[],
-  targetUrl: ParsedUrl,
-  fetchStartTime: number
-): PerformanceResourceTiming | null {
-  
-  // 策略1: 精确URL匹配
-  let matchingEntry = resourceEntries.find(entry => {
-    try {
-      const entryUrl = new URL(entry.name);
-      const urlMatch = entryUrl.hostname === targetUrl.hostname && 
-                      entryUrl.pathname === targetUrl.pathname;
-      const timeMatch = Math.abs((entry.fetchStart || entry.startTime) - fetchStartTime) < 2000;
-      return urlMatch && timeMatch;
-    } catch {
-      return false;
-    }
-  });
-  
-  // 策略2: 主机名匹配
-  if (!matchingEntry) {
-    const candidates = resourceEntries
-      .filter(entry => {
-        const timeMatch = Math.abs((entry.fetchStart || entry.startTime) - fetchStartTime) < 5000;
-        const hostMatch = entry.name.includes(targetUrl.hostname);
-        return timeMatch && hostMatch;
-      })
-      .sort((a, b) => Math.abs((a.fetchStart || a.startTime) - fetchStartTime) - 
-                     Math.abs((b.fetchStart || b.startTime) - fetchStartTime));
-    matchingEntry = candidates[0];
-  }
-  
-  // 策略3: 最近时间匹配
-  if (!matchingEntry && resourceEntries.length > 0) {
-    const recentEntries = resourceEntries
-      .filter(entry => Math.abs((entry.fetchStart || entry.startTime) - fetchStartTime) < 10000)
-      .sort((a, b) => Math.abs((a.fetchStart || a.startTime) - fetchStartTime) - 
-                     Math.abs((b.fetchStart || b.startTime) - fetchStartTime));
-    matchingEntry = recentEntries[0];
-  }
-  
-  return matchingEntry || null;
-}
-
-// 从Performance条目提取时序数据
-export function extractTimingFromEntry(entry: PerformanceResourceTiming): {
-  timing: Record<string, number>;
-  hasValidTiming: boolean;
-} {
-  const timing = {
-    dns: entry.domainLookupEnd - entry.domainLookupStart,
-    tcp: entry.connectEnd - entry.connectStart,
-    tls: entry.secureConnectionStart > 0 ? entry.connectEnd - entry.secureConnectionStart : 0,
-    waiting: entry.responseStart - entry.requestStart,
-    download: entry.responseEnd - entry.responseStart,
-    redirect: entry.redirectEnd - entry.redirectStart
-  };
-  
-  const hasValidTiming = Object.values(timing).some(value => value > 0);
-  
-  return { timing, hasValidTiming };
-}
-
-// 日志工具
-export function logPerformanceDebug(
-  resourceEntries: PerformanceResourceTiming[],
-  targetUrl: ParsedUrl,
-  startTime: number,
-  fetchStartTime: number
-): void {
-  console.log('🔍 Performance API调试信息:');
-  console.log('  - 总资源条目数:', resourceEntries.length);
-  console.log('  - 目标URL:', targetUrl.original);
-  console.log('  - 开始时间:', startTime, '| Fetch开始时间:', fetchStartTime);
-}
-
-export function logMatchResult(entry: PerformanceResourceTiming | null, strategy: string): void {
-  if (entry) {
-    console.log(`✅ ${strategy}匹配成功:`, entry.name);
-    console.log('📊 找到匹配条目:', {
-      name: entry.name,
-      startTime: entry.startTime,
-      fetchStart: entry.fetchStart,
-      responseEnd: entry.responseEnd,
-      duration: entry.duration
-    });
-  }
-}
-
-export function logTimingEstimate(details: PerformanceDetails): void {
-  const usedTime = calculateTimingSum(details);
-  console.log('🎯 估算数据生成完成:', {
-    总时间: details.totalTime,
-    DNS: details.dnsLookup,
-    TCP: details.tcpConnect,
-    TLS: details.tlsHandshake,
-    等待: details.waitingTime,
-    下载: details.contentDownload,
-    验证总和: usedTime
-  });
 } 

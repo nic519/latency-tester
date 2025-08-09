@@ -9,6 +9,11 @@
   --color-warning: #ffc107;
   --color-info: #17a2b8;
   
+  /* Info 颜色变体 */
+  --color-info-bg: #d1ecf1;
+  --color-info-border: #bee5eb;
+  --color-info-text: #0c5460;
+  
   /* 中性色 */
   --color-text-primary: #2c3e50;
   --color-text-secondary: #495057;
@@ -349,8 +354,8 @@ body {
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  /* 预留暗色主题支持 */
+/* 移除自动暗色主题，保持亮色主题 */
+/* @media (prefers-color-scheme: dark) {
   :root {
     --color-text-primary: #f8f9fa;
     --color-text-secondary: #e9ecef;
@@ -359,4 +364,4 @@ body {
     --color-bg-secondary: #343a40;
     --color-border: #495057;
   }
-} 
+} */ 
